@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:grimorio/app/router/rotas.dart';
 import 'package:grimorio/app/theme/app_spacing.dart';
 import 'package:grimorio/controller/characters/personagens_provider.dart';
 import 'package:grimorio/view/home/components/acoes_menu.dart';
@@ -20,7 +22,10 @@ class Home extends StatelessWidget {
 
     final secoes = <Widget>[
       if (personagem == null)
-        const SemHeroiCard()
+        SemHeroiCard(
+          onCriarHeroi: () => context.go(Rotas.novoHeroiCompleto),
+          onCriarCampanha: () => context.go(Rotas.novaCampanhaCompleto),
+        )
       else ...[
         PersonagemAtivoCard(personagem: personagem),
         const AcoesMenu(),

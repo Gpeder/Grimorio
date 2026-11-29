@@ -6,10 +6,14 @@ import 'package:grimorio/widgets/appcard.dart';
 import 'package:grimorio/widgets/image_frame.dart';
 
 class SemHeroiCard extends StatelessWidget {
-  const SemHeroiCard({super.key, this.onCriarHeroi, this.onCriarCampanha});
+  const SemHeroiCard({
+    super.key,
+    required this.onCriarHeroi,
+    required this.onCriarCampanha,
+  });
 
-  final VoidCallback? onCriarHeroi;
-  final VoidCallback? onCriarCampanha;
+  final VoidCallback onCriarHeroi;
+  final VoidCallback onCriarCampanha;
 
   @override
   Widget build(BuildContext context) {
@@ -46,7 +50,7 @@ class SemHeroiCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: ElevatedButton(
-                    onPressed: onCriarHeroi ?? () {},
+                    onPressed: onCriarHeroi,
                     child: const FittedBox(
                       fit: BoxFit.scaleDown,
                       child: Text('Criar primeiro herói', maxLines: 1),
@@ -56,7 +60,7 @@ class SemHeroiCard extends StatelessWidget {
                 const SizedBox(width: AppSpacing.small),
                 Expanded(
                   child: OutlinedButton(
-                    onPressed: onCriarCampanha ?? () {},
+                    onPressed: onCriarCampanha,
                     child: const FittedBox(
                       fit: BoxFit.scaleDown,
                       child: Text('Criar campanha', maxLines: 1),

@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:pixelarticons/pixel.dart';
 
 class NovoHeroiButton extends StatelessWidget {
-  const NovoHeroiButton({super.key, this.onPressed});
+  const NovoHeroiButton({super.key, required this.onPressed});
 
-  final VoidCallback? onPressed;
+  final VoidCallback onPressed;
 
   static const _acimaDaBarra = 110.0;
 
@@ -13,7 +13,7 @@ class NovoHeroiButton extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: _acimaDaBarra),
       child: ElevatedButton.icon(
-        onPressed: onPressed ?? () {},
+        onPressed: onPressed,
         icon: const Icon(Pixel.plus),
         label: const Text('Novo herói'),
       ),

@@ -13,7 +13,6 @@ import 'package:grimorio/controller/grimoire/estado_lista.dart';
 import 'package:grimorio/widgets/estado_carregando.dart';
 import 'package:grimorio/widgets/estado_erro.dart';
 import 'package:grimorio/widgets/estado_vazio.dart';
-import 'package:grimorio/widgets/snack_bar.dart';
 import 'package:provider/provider.dart';
 
 class Characters extends StatefulWidget {
@@ -29,31 +28,8 @@ class _CharactersState extends State<Characters> {
   static const _espacoEntreSecoes = AppSpacing.medium;
   static const _gerenciador = GerenciadorPersonagens();
 
-  Future<void> _abrirNovoHeroi() async {
-    final novo = await context.pushNamed<Personagem>(Rotas.nomeNovoHeroi);
-    if (novo == null || !mounted) return;
-
-    try {
-      final criado = await context.read<PersonagensProvider>().criar(novo);
-      if (!mounted) return;
-      mostrarAviso(
-        context,
-        '${criado.nome} despertou!',
-        tipo: Snackbar.sucesso,
-        acimaDaBarra: true,
-      );
-    } catch (e, stack) {
-      if (mounted) {
-        mostrarErro(
-          context,
-          e,
-          stack: stack,
-          onde: 'criar heroi',
-          acimaDaBarra: true,
-        );
-      }
-    }
-  }
+  // o novo heroi se salva sozinho
+  void _abrirNovoHeroi() => context.pushNamed(Rotas.nomeNovoHeroi);
 
   void _abrirFicha(Personagem p) =>
       context.pushNamed(Rotas.nomeFicha, pathParameters: {Rotas.heroiId: p.id});

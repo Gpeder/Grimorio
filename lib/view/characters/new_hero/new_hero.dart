@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:grimorio/controller/characters/gerenciador_criacao.dart';
+import 'package:grimorio/controller/characters/personagens_provider.dart';
 import 'package:grimorio/model/opcoes_heroi.dart';
 import 'package:grimorio/model/opcoes_heroi_mock.dart';
 import 'package:grimorio/model/personagem.dart';
@@ -16,6 +17,7 @@ import 'package:grimorio/view/characters/new_hero/components/passo_magias.dart';
 import 'package:grimorio/view/characters/new_hero/components/passo_pericias.dart';
 import 'package:grimorio/view/characters/new_hero/components/passo_revisao.dart';
 import 'package:grimorio/widgets/snack_bar.dart';
+import 'package:provider/provider.dart';
 
 class NewHero extends StatefulWidget {
   const NewHero({super.key});
@@ -42,15 +44,47 @@ class _NewHeroState extends State<NewHero> {
   final _criacao = GerenciadorCriacao();
 
   bool _saindo = false;
+  bool _salvando = false;
 
   void _alternar<T>(Set<T> conjunto, T valor) =>
       setState(() => _criacao.alternar(conjunto, valor));
 
   void _continuar() {
     if (_criacao.ultimoPasso) {
-      _sair(_criacao.montarPersonagem());
+      _despertar();
     } else {
       setState(_criacao.avancar);
+    }
+  }
+
+  // salva aqui, porque a tela abre por push (lista) ou por go (inicio)
+  Future<void> _despertar() async {
+    if (_salvando) return;
+    _salvando = true;
+    try {
+      final criado = await context.read<PersonagensProvider>().criar(
+        _criacao.montarPersonagem(),
+      );
+      if (!mounted) return;
+      mostrarAviso(
+        context,
+        '${criado.nome} despertou!',
+        tipo: Snackbar.sucesso,
+        acimaDaBarra: true,
+      );
+      _sair();
+    } catch (e, stack) {
+      if (mounted) {
+        mostrarErro(
+          context,
+          e,
+          stack: stack,
+          onde: 'criar heroi',
+          acimaDaBarra: true,
+        );
+      }
+    } finally {
+      _salvando = false;
     }
   }
 
@@ -62,10 +96,10 @@ class _NewHeroState extends State<NewHero> {
     }
   }
 
-  void _sair([Personagem? personagem]) {
+  void _sair() {
     setState(() => _saindo = true);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) context.pop(personagem);
+      if (mounted) context.pop();
     });
   }
 
@@ -252,7 +286,7 @@ class _NewHeroState extends State<NewHero> {
   Widget build(BuildContext context) {
     final passo = _criacao.passo;
 
-    return PopScope<Personagem>(
+    return PopScope<Object?>(
       canPop: _saindo || (passo == 1 && !_criacao.temAlgo),
       onPopInvokedWithResult: _aoTentarSair,
       child: Scaffold(
