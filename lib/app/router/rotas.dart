@@ -23,9 +23,12 @@ class Rotas {
 
   // herois
   static const novoHeroi = 'novo'; // /herois/novo
+  static const novoHeroiCompleto = '$herois/$novoHeroi';
   static const ficha = ':heroiId'; // /herois/:heroiId
 
   // campanhas
+  static const novaCampanhaQuery = 'nova'; // /campanhas?nova=1
+  static const novaCampanhaCompleto = '$campanhas?$novaCampanhaQuery=1';
   static const campanha = ':campanhaId'; // /campanhas/:campanhaId
   static const previa = 'previa'; // /campanhas/:campanhaId/previa
   static const missao = 'missoes/:missaoId'; // .../missoes/:missaoId
