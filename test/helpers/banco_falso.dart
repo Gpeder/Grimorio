@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:grimorio/controller/campaign/gerenciador_campanhas.dart';
 import 'package:grimorio/controller/campaign/gerenciador_mesa.dart';
@@ -49,6 +51,14 @@ class BancoFalso {
 
   // a proxima chamada falha com esse erro
   Object? proximoErro;
+
+  // enquanto nao completa, a carga inicial fica esperando
+  Completer<void>? segurarCarga;
+
+  Future<T> carga<T>(T valor) {
+    final c = segurarCarga;
+    return c == null ? _ja(valor) : c.future.then((_) => valor);
+  }
 
   int _sequencia = 0;
 
@@ -136,7 +146,7 @@ class PersonagemServiceFalso implements PersonagemService {
       for (final c in b.campanhas)
         if (b.enxerga(c)) c.id,
     };
-    return _ja([
+    return b.carga([
       for (final p in b.personagens)
         if (p.donoId == b.usuarioId || minhas.contains(p.campanhaId)) p,
     ]);
@@ -244,7 +254,7 @@ class CampanhaServiceFalso implements CampanhaService {
   @override
   Future<List<Campanha>> minhas() {
     b.passo('campanhas.minhas');
-    return _ja([
+    return b.carga([
       for (final c in b.campanhas)
         if (b.enxerga(c)) c,
     ]);
