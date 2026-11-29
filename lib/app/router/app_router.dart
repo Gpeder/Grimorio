@@ -120,7 +120,11 @@ GoRouter criarAppRouter({
               GoRoute(
                 path: Rotas.campanhas,
                 name: Rotas.nomeCampanhas,
-                builder: (_, _) => const Campaign(),
+                // ?nova=1 abre o sheet de nova campanha
+                builder: (_, state) => Campaign(
+                  abrirNova:
+                      state.uri.queryParameters[Rotas.novaCampanhaQuery] == '1',
+                ),
                 routes: [
                   GoRoute(
                     path: Rotas.campanha,

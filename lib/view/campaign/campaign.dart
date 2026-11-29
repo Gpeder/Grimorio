@@ -21,7 +21,10 @@ import 'package:pixelarticons/pixel.dart';
 import 'package:provider/provider.dart';
 
 class Campaign extends StatefulWidget {
-  const Campaign({super.key});
+  const Campaign({super.key, this.abrirNova = false});
+
+  // veio do inicio com ?nova=1
+  final bool abrirNova;
 
   @override
   State<Campaign> createState() => _CampanhaState();
@@ -29,6 +32,27 @@ class Campaign extends StatefulWidget {
 
 class _CampanhaState extends State<Campaign> {
   static const _acimaDaBarra = 110.0;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.abrirNova) _abrirNovaDaRota();
+  }
+
+  @override
+  void didUpdateWidget(covariant Campaign antiga) {
+    super.didUpdateWidget(antiga);
+    if (widget.abrirNova && !antiga.abrirNova) _abrirNovaDaRota();
+  }
+
+  // abre uma vez e limpa a query, para nao abrir de novo ao voltar
+  void _abrirNovaDaRota() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _novaCampanha();
+      context.go(Rotas.campanhas);
+    });
+  }
 
   void _aviso(String texto, {Snackbar tipo = Snackbar.info}) =>
       mostrarAviso(context, texto, tipo: tipo, acimaDaBarra: true);
