@@ -37,6 +37,8 @@ class _NewHeroState extends State<NewHero> {
     'Tudo pronto?',
   ];
 
+  static const _acimaDaBarra = 96.0;
+
   final _criacao = GerenciadorCriacao();
 
   bool _saindo = false;
@@ -275,12 +277,16 @@ class _NewHeroState extends State<NewHero> {
                   child: KeyedSubtree(key: ValueKey(passo), child: _conteudo()),
                 ),
               ),
-              PassoFooter(
-                primeiro: passo == 1,
-                ultimo: _criacao.ultimoPasso,
-                pendencia: _criacao.pendencia,
-                onVoltar: _voltar,
-                onContinuar: _continuar,
+              // fica acima da barra flutuante
+              Padding(
+                padding: const EdgeInsets.only(bottom: _acimaDaBarra),
+                child: PassoFooter(
+                  primeiro: passo == 1,
+                  ultimo: _criacao.ultimoPasso,
+                  pendencia: _criacao.pendencia,
+                  onVoltar: _voltar,
+                  onContinuar: _continuar,
+                ),
               ),
             ],
           ),

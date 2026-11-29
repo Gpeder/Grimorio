@@ -98,10 +98,10 @@ GoRouter criarAppRouter({
                 name: Rotas.nomeHerois,
                 builder: (_, _) => const Characters(),
                 routes: [
+                  // dentro da aba, com a barra visivel
                   GoRoute(
                     path: Rotas.novoHeroi,
                     name: Rotas.nomeNovoHeroi,
-                    parentNavigatorKey: raiz,
                     builder: (_, _) => const NewHero(),
                   ),
                   GoRoute(
