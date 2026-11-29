@@ -65,6 +65,8 @@ App Flutter de apoio a campanhas de D&D 5e na mesa. Dados da API Open5e v2 (SRD 
 - Erros do Supabase viram `AuthErro` (auth) ou `ApiErro` (banco). Tudo que o usuário vê implementa `ErroAmigavel`.
 - Atualizar no banco só os campos que mudaram (`GerenciadorPerfil.camposMudados`), nunca a linha inteira.
 - Migrations em `supabase/migrations/`, testes SQL (pgTAP) em `supabase/tests/`.
+- Ambiente sem Docker: não rodar `supabase start`, `db reset` nem `test db`. Migration nova → `npx supabase db push` (nunca editar migration já aplicada).
+- Home: "PRIMEIRO ACESSO" só com heróis e campanhas `pronto` e as duas listas vazias; antes disso `EstadoCarregando`/`EstadoErro`.
 
 ### Grimório e SRD
 
@@ -121,6 +123,6 @@ Não usar `flutter-setup-localization` nem `test-driven-development` sem pedido.
 dart format lib test && flutter analyze && flutter test
 ```
 
-Mexeu no banco: `supabase db reset && supabase test db`.
+Mexeu no banco: migration nova e `npx supabase db push` (sem Docker, sem banco local).
 
 Respostas curtas, em português.
