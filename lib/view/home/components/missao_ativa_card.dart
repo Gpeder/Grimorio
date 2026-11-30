@@ -2,16 +2,23 @@ import 'package:flutter/material.dart';
 import 'package:grimorio/app/theme/app_colors.dart';
 import 'package:grimorio/app/theme/app_images.dart';
 import 'package:grimorio/app/theme/app_spacing.dart';
+import 'package:grimorio/model/missao.dart';
 import 'package:grimorio/widgets/appcard.dart';
 import 'package:grimorio/widgets/image_frame.dart';
 import 'package:grimorio/widgets/square_leading_row.dart';
 
+// missao em destaque; embaixo o objetivo atual ou a descricao
 class MissaoAtivaCard extends StatelessWidget {
-  const MissaoAtivaCard({super.key});
+  const MissaoAtivaCard({super.key, required this.missao, this.objetivo});
+
+  final Missao missao;
+  final String? objetivo;
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
+    final objetivo = this.objetivo?.trim() ?? '';
+    final texto = objetivo.isNotEmpty ? objetivo : missao.descricao;
 
     return SliverToBoxAdapter(
       child: AppCard(
@@ -34,7 +41,7 @@ class MissaoAtivaCard extends StatelessWidget {
               ),
               const SizedBox(height: 2),
               Text(
-                'O Altar Profanado',
+                missao.titulo,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: textTheme.titleLarge?.copyWith(
@@ -42,15 +49,17 @@ class MissaoAtivaCard extends StatelessWidget {
                   fontWeight: FontWeight.w700,
                 ),
               ),
-              const SizedBox(height: 2),
-              Text(
-                'Encontrar o druida desaparecido no coração da floresta.',
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: textTheme.bodyMedium?.copyWith(
-                  color: AppColors.onSurface.withValues(alpha: 0.7),
+              if (texto.isNotEmpty) ...[
+                const SizedBox(height: 2),
+                Text(
+                  texto,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: AppColors.onSurface.withValues(alpha: 0.7),
+                  ),
                 ),
-              ),
+              ],
             ],
           ),
         ),

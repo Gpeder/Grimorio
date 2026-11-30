@@ -3,8 +3,11 @@ import 'package:go_router/go_router.dart';
 import 'package:grimorio/app/router/rotas.dart';
 import 'package:grimorio/app/theme/app_spacing.dart';
 import 'package:grimorio/controller/campaign/campanhas_provider.dart';
+import 'package:grimorio/controller/campaign/gerenciador_campanhas.dart';
+import 'package:grimorio/controller/campaign/gerenciador_visibilidade.dart';
 import 'package:grimorio/controller/characters/personagens_provider.dart';
 import 'package:grimorio/controller/grimoire/estado_lista.dart';
+import 'package:grimorio/model/campanha.dart';
 import 'package:grimorio/view/home/components/acoes_menu.dart';
 import 'package:grimorio/view/home/components/campanha_ativa.dart';
 import 'package:grimorio/view/home/components/home_app_bar.dart';
@@ -20,6 +23,24 @@ class Home extends StatelessWidget {
   const Home({super.key});
 
   static const _espacoEntreSecoes = AppSpacing.large;
+  static const _gerenciador = GerenciadorCampanhas();
+  static const _visibilidade = GerenciadorVisibilidade();
+
+  // o router escolhe a visao de mestre ou de heroi
+  void _abrirCampanha(BuildContext context, Campanha c) => context.pushNamed(
+    Rotas.nomeCampanha,
+    pathParameters: {Rotas.campanhaId: c.id},
+  );
+
+  // missao em destaque com o objetivo que o papel pode ver
+  Widget? _missao(Campanha c, PapelCampanha papel) {
+    final missao = _visibilidade.missaoEmDestaque(c, papel);
+    if (missao == null) return null;
+    return MissaoAtivaCard(
+      missao: missao,
+      objetivo: _visibilidade.objetivoAtual(missao, papel)?.texto,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -95,11 +116,17 @@ class Home extends StatelessWidget {
 
     final personagem = herois.ativo;
     if (personagem != null) {
+      final campanha = _gerenciador.doHeroi(personagem, campanhas.campanhas);
       return [
         PersonagemAtivoCard(personagem: personagem),
         const AcoesMenu(),
-        const CampanhaAtiva(),
-        const MissaoAtivaCard(),
+        if (campanha != null) ...[
+          CampanhaAtiva(
+            campanha: campanha,
+            onTap: () => _abrirCampanha(context, campanha),
+          ),
+          ?_missao(campanha, PapelCampanha.heroi),
+        ],
       ];
     }
 
