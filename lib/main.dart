@@ -38,7 +38,6 @@ Future<void> iniciarSupabase() async {
   );
 }
 
-// todo erro vai para o log, o usuario nunca ve detalhe tecnico
 void configurarErros() {
   FlutterError.onError = (details) {
     AppLog.erro(
@@ -47,7 +46,6 @@ void configurarErros() {
       erro: details.exception,
       stack: details.stack,
     );
-    // em debug continua o erro vermelho padrao
     if (kDebugMode) FlutterError.presentError(details);
   };
 
@@ -69,13 +67,8 @@ class GrimorioApp extends StatelessWidget {
     this.banco,
   });
 
-  // rota de abertura, os testes mudam
   final String inicial;
-
-  // teste passa um cliente com dio falso
   final ApiClient? api;
-
-  // teste passa os falsos do supabase
   final AuthService? auth;
   final PerfilService? perfis;
   final ServicosBanco? banco;
@@ -92,7 +85,6 @@ class GrimorioApp extends StatelessWidget {
   }
 }
 
-// o router precisa do AuthProvider, entao nasce abaixo dos providers
 class _AppComRotas extends StatefulWidget {
   const _AppComRotas({required this.inicial});
 
