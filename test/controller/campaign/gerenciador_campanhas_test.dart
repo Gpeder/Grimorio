@@ -62,4 +62,45 @@ void main() {
     );
     expect(sem.missoes.length, valfenda.missoes.length);
   });
+
+  group('home', () {
+    final trono = campanhasMock.firstWhere((c) => c.id == 'o-trono-de-cinzas');
+
+    test('comoMestre pega só as campanhas em que o usuário é o mestre', () {
+      expect(
+        campanhas.comoMestre(campanhasMock, 'u_gustavo').map((c) => c.nome),
+        ['O Trono de Cinzas'],
+      );
+      expect(
+        campanhas.comoMestre(campanhasMock, 'u_bruno').map((c) => c.nome),
+        ['Sombras de Valfenda'],
+      );
+      expect(campanhas.comoMestre(campanhasMock, ''), isEmpty);
+    });
+
+    test('doHeroi acha a campanha pelo campanhaId', () {
+      expect(campanhas.doHeroi(personagemAtivoMock, campanhasMock), valfenda);
+      expect(campanhas.doHeroi(null, campanhasMock), isNull);
+    });
+
+    test('doHeroi sem campanhaId é null', () {
+      expect(heroiSemCampanhaMock.campanhaId, isNull);
+      expect(campanhas.doHeroi(heroiSemCampanhaMock, campanhasMock), isNull);
+    });
+
+    test('doHeroi com campanha fora da lista é null', () {
+      expect(campanhas.doHeroi(personagemAtivoMock, [trono]), isNull);
+    });
+
+    test('mesaEmDestaque: vazia é null', () {
+      expect(campanhas.mesaEmDestaque(const []), isNull);
+    });
+
+    test('mesaEmDestaque: a em sessão ganha mesmo sendo a segunda', () {
+      final emSessao = trono.copyWith(id: 'outra', emSessao: true);
+      final parada = trono.copyWith(emSessao: false);
+      expect(campanhas.mesaEmDestaque([parada, emSessao]), emSessao);
+      expect(campanhas.mesaEmDestaque([parada]), parada);
+    });
+  });
 }

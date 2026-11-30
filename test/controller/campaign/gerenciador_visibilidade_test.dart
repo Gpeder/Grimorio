@@ -80,4 +80,74 @@ void main() {
     expect(vis.podeEditarCampanha(mestre), isTrue);
     expect(vis.podeEditarCampanha(heroi), isFalse);
   });
+
+  group('missaoEmDestaque', () {
+    Missao missao(
+      String id, {
+      TipoMissao tipo = TipoMissao.secundaria,
+      EstadoMissao estado = EstadoMissao.ativa,
+      bool revelada = true,
+      int hora = 10,
+    }) => Missao(
+      id: id,
+      campanhaId: valfenda.id,
+      titulo: id,
+      tipo: tipo,
+      estado: estado,
+      revelada: revelada,
+      atualizadaEm: DateTime(2026, 11, 20, hora),
+    );
+
+    Campanha com(List<Missao> missoes) => valfenda.copyWith(missoes: missoes);
+
+    test('o herói não recebe a missão oculta', () {
+      final c = com([
+        missao('oculta', tipo: TipoMissao.principal, revelada: false),
+      ]);
+      expect(vis.missaoEmDestaque(c, heroi), isNull);
+    });
+
+    test('o mestre recebe a missão oculta', () {
+      final c = com([missao('oculta', revelada: false)]);
+      expect(vis.missaoEmDestaque(c, mestre)?.id, 'oculta');
+    });
+
+    test('principal ganha da secundária mais nova', () {
+      final c = com([
+        missao('secundaria', hora: 22),
+        missao('principal', tipo: TipoMissao.principal, hora: 8),
+      ]);
+      expect(vis.missaoEmDestaque(c, heroi)?.id, 'principal');
+    });
+
+    test('concluída e falha não entram', () {
+      final c = com([
+        missao(
+          'feita',
+          tipo: TipoMissao.principal,
+          estado: EstadoMissao.concluida,
+        ),
+        missao(
+          'perdida',
+          tipo: TipoMissao.principal,
+          estado: EstadoMissao.falhou,
+        ),
+        missao('ativa'),
+      ]);
+      expect(vis.missaoEmDestaque(c, mestre)?.id, 'ativa');
+    });
+
+    test('sem missão ativa é null', () {
+      expect(vis.missaoEmDestaque(com(const []), mestre), isNull);
+      final c = com([missao('feita', estado: EstadoMissao.concluida)]);
+      expect(vis.missaoEmDestaque(c, mestre), isNull);
+    });
+
+    test('na fixture o herói vê o Druida', () {
+      expect(
+        vis.missaoEmDestaque(valfenda, heroi)?.titulo,
+        'O Druida Desaparecido',
+      );
+    });
+  });
 }

@@ -40,6 +40,23 @@ class GerenciadorCampanhas {
       if (p.campanhaId == null) p,
   ];
 
+  // campanhas em que o usuario e o mestre
+  List<Campanha> comoMestre(List<Campanha> campanhas, String usuarioId) => [
+    for (final c in campanhas)
+      if (usuarioId.isNotEmpty && c.mestreId == usuarioId) c,
+  ];
+
+  // campanha do heroi (pelo campanhaId); null se nao tem
+  Campanha? doHeroi(Personagem? heroi, List<Campanha> campanhas) {
+    final id = heroi?.campanhaId;
+    if (id == null) return null;
+    return campanhas.where((c) => c.id == id).firstOrNull;
+  }
+
+  // a mesa que vai para a home: em sessao primeiro, senao a primeira
+  Campanha? mesaEmDestaque(List<Campanha> doMestre) =>
+      doMestre.where((c) => c.emSessao).firstOrNull ?? doMestre.firstOrNull;
+
   List<Campanha> trocar(List<Campanha> campanhas, Campanha nova) => [
     for (final c in campanhas) c.id == nova.id ? nova : c,
   ];

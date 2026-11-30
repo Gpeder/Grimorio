@@ -230,3 +230,9 @@ const todosPersonagensMock = [
   mirelaMock,
   kaelMock,
 ];
+
+// heroi do usuario sem campanha (copyWith nao limpa o campanhaId)
+final heroiSemCampanhaMock = Personagem.fromJson({
+  ...personagemAtivoMock.toJson(),
+  'campanha_id': null,
+});

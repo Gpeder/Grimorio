@@ -20,6 +20,22 @@ class GerenciadorVisibilidade {
   EntradaMissao? objetivoAtual(Missao m, PapelCampanha p) =>
       entradas(m, p).where((e) => e.objetivo && !e.concluida).firstOrNull;
 
+  // missao da home: ativa e visivel; principal antes de secundaria,
+  // depois a mexida por ultimo
+  Missao? missaoEmDestaque(Campanha c, PapelCampanha p) {
+    final ativas = [
+      for (final m in missoes(c, p))
+        if (m.estado == EstadoMissao.ativa) m,
+    ];
+    if (ativas.isEmpty) return null;
+    int peso(Missao m) => m.tipo == TipoMissao.principal ? 0 : 1;
+    ativas.sort((a, b) {
+      final tipo = peso(a).compareTo(peso(b));
+      return tipo != 0 ? tipo : b.atualizadaEm.compareTo(a.atualizadaEm);
+    });
+    return ativas.first;
+  }
+
   bool recompensaVisivel(Missao m, PapelCampanha p) =>
       _mestre(p) || m.estado == EstadoMissao.concluida;
 
