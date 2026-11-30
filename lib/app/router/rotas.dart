@@ -8,6 +8,10 @@ class Rotas {
   static const confirmarEmailCompleto = '$cadastro/$confirmarEmail';
   static const recuperarSenha = '/recuperar-senha';
 
+  // logado, antes do shell: perfil carregando e nome do google/apple
+  static const carregando = '/carregando';
+  static const bemVindo = '/bem-vindo';
+
   // abertas sem login
   static const deAuth = {
     entrar,
@@ -53,6 +57,8 @@ class Rotas {
   static const nomeCadastro = 'cadastro';
   static const nomeConfirmarEmail = 'confirmar-email';
   static const nomeRecuperarSenha = 'recuperar-senha';
+  static const nomeCarregando = 'carregando';
+  static const nomeBemVindo = 'bem-vindo';
   static const nomeInicio = 'inicio';
   static const nomeHerois = 'herois';
   static const nomeCampanhas = 'campanhas';

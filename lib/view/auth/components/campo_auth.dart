@@ -15,6 +15,7 @@ class CampoAuth extends StatefulWidget {
     this.senha = false,
     this.teclado,
     this.textInputAction = TextInputAction.next,
+    this.textCapitalization = TextCapitalization.none,
     this.autofillHints,
     this.onChanged,
     this.onSubmitted,
@@ -34,7 +35,8 @@ class CampoAuth extends StatefulWidget {
     this.onSubmitted,
   }) : icone = Pixel.lock,
        senha = true,
-       teclado = TextInputType.visiblePassword;
+       teclado = TextInputType.visiblePassword,
+       textCapitalization = TextCapitalization.none;
 
   final String rotulo;
   final TextEditingController controller;
@@ -49,6 +51,7 @@ class CampoAuth extends StatefulWidget {
   final bool senha;
   final TextInputType? teclado;
   final TextInputAction textInputAction;
+  final TextCapitalization textCapitalization;
   final Iterable<String>? autofillHints;
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
@@ -79,6 +82,7 @@ class _CampoAuthState extends State<CampoAuth> {
           controller: widget.controller,
           keyboardType: widget.teclado,
           textInputAction: widget.textInputAction,
+          textCapitalization: widget.textCapitalization,
           autofillHints: widget.autofillHints,
           obscureText: widget.senha && _escondido,
           autocorrect: !widget.senha,

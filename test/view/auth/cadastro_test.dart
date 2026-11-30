@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:grimorio/app/router/rotas.dart';
 import 'package:grimorio/view/auth/components/campo_codigo.dart';
 import 'package:grimorio/view/auth/confirmar_email.dart';
+import 'package:grimorio/model/usuario.dart';
 import 'package:grimorio/view/home/home.dart';
 
 import '../../fixtures/usuario_mock.dart';
 import '../../helpers/auth_falso.dart';
 import '../../helpers/auth_teste.dart';
+import '../../helpers/perfil_falso.dart';
 
 void main() {
   Future<void> preencher(
@@ -128,5 +131,29 @@ void main() {
     await irParaConfirmar(tester);
     await tocarTexto(tester, 'Trocar e-mail');
     expect(rotaAtual(tester), Rotas.cadastro);
+  });
+
+  testWidgets('cadastro por e-mail com nome nunca passa pelo /bem-vindo', (
+    tester,
+  ) async {
+    // o trigger do banco salva o nome do cadastro no perfil
+    final perfis = PerfilServiceFalso(
+      perfis: [const Usuario(id: 'u_1', nome: 'Lia', email: '')],
+    );
+    await abrirAuth(tester, Rotas.cadastro, perfis: perfis);
+    final router = GoRouter.of(tester.element(find.byType(Navigator).first));
+    final rotas = <String>[];
+    void anotar() => rotas.add(router.state.uri.path);
+    router.routerDelegate.addListener(anotar);
+    addTearDown(() => router.routerDelegate.removeListener(anotar));
+
+    await preencher(tester);
+    await tocarTexto(tester, 'Criar conta');
+    await tester.enterText(campoCodigo(), '123456');
+    await tester.pumpAndSettle();
+
+    expect(rotaAtual(tester), Rotas.inicio);
+    expect(rotas, isNot(contains(Rotas.bemVindo)));
+    expect(perfis.atualizacoes, isEmpty);
   });
 }

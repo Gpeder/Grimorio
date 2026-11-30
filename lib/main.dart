@@ -8,6 +8,7 @@ import 'package:grimorio/app/router/app_router.dart';
 import 'package:grimorio/app/router/rotas.dart';
 import 'package:grimorio/app/theme/app_theme.dart';
 import 'package:grimorio/controller/auth/auth_provider.dart';
+import 'package:grimorio/controller/settings/usuario_provider.dart';
 import 'package:grimorio/service/api/api_client.dart';
 import 'package:grimorio/service/local/ultimo_login_service.dart';
 import 'package:grimorio/service/supabase/auth_service.dart';
@@ -101,6 +102,7 @@ class _AppComRotas extends StatefulWidget {
 class _AppComRotasState extends State<_AppComRotas> {
   late final GoRouter appRouter = criarAppRouter(
     auth: context.read<AuthProvider>(),
+    usuario: context.read<UsuarioProvider>(),
     inicial: widget.inicial,
   );
 

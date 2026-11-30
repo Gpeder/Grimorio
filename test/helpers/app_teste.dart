@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:grimorio/app/providers/app_providers.dart';
 import 'package:grimorio/app/theme/app_theme.dart';
@@ -35,6 +37,7 @@ Widget telaDeTeste(
 }
 
 // app inteiro aberto numa rota, a api responde pelo dio falso
+// perfilSemNome cai no /bem-vindo; perfilCarregando segura no /carregando
 Widget appDeTeste(
   String rota, {
   DioFalso? dio,
@@ -43,13 +46,17 @@ Widget appDeTeste(
   BancoFalso? banco,
   UltimoLoginFalso? ultimoLogin,
   bool logado = true,
+  bool perfilSemNome = false,
+  bool perfilCarregando = false,
 }) {
   final a = auth ?? AuthServiceFalso(logado: logado);
+  final p = perfis ?? PerfilServiceFalso(semNome: perfilSemNome);
+  if (perfilCarregando) p.segurar ??= Completer<void>();
   return GrimorioApp(
     inicial: rota,
     api: clienteFalso(dio ?? DioFalso()),
     auth: a,
-    perfis: perfis ?? PerfilServiceFalso(),
+    perfis: p,
     banco: _banco(banco, a).servicos,
     ultimoLogin: ultimoLogin ?? UltimoLoginFalso(),
   );

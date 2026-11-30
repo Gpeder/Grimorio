@@ -10,7 +10,9 @@ import 'package:grimorio/model/campanha.dart';
 import 'package:grimorio/controller/grimoire/estado_detalhe.dart';
 import 'package:grimorio/controller/grimoire/estado_lista.dart';
 import 'package:grimorio/view/auth/cadastro.dart';
+import 'package:grimorio/view/auth/carregando_conta.dart';
 import 'package:grimorio/view/auth/confirmar_email.dart';
+import 'package:grimorio/view/auth/escolher_nome.dart';
 import 'package:grimorio/view/auth/login.dart';
 import 'package:grimorio/view/auth/login_email.dart';
 import 'package:grimorio/view/auth/recuperar_senha.dart';
@@ -39,8 +41,10 @@ import 'package:grimorio/widgets/estado_carregando.dart';
 import 'package:grimorio/widgets/estado_nao_encontrado.dart';
 import 'package:provider/provider.dart';
 
+// criado uma vez so; ouve o login e o perfil
 GoRouter criarAppRouter({
   required AuthProvider auth,
+  required UsuarioProvider usuario,
   String inicial = Rotas.inicio,
 }) {
   final raiz = GlobalKey<NavigatorState>(debugLabel: 'raiz');
@@ -48,8 +52,8 @@ GoRouter criarAppRouter({
   return GoRouter(
     navigatorKey: raiz,
     initialLocation: inicial,
-    refreshListenable: auth,
-    redirect: (_, state) => redirecionarAuth(auth, state.uri.path),
+    refreshListenable: Listenable.merge([auth, usuario]),
+    redirect: (_, state) => redirecionarAuth(auth, usuario, state.uri.path),
     errorBuilder: (context, state) {
       AppLog.aviso(TagLog.rota, 'rota nao existe: ${state.uri}');
       return EstadoNaoEncontrado(onVoltar: () => context.go(Rotas.inicio));
@@ -84,6 +88,16 @@ GoRouter criarAppRouter({
         path: Rotas.recuperarSenha,
         name: Rotas.nomeRecuperarSenha,
         builder: (_, _) => const RecuperarSenha(),
+      ),
+      GoRoute(
+        path: Rotas.carregando,
+        name: Rotas.nomeCarregando,
+        builder: (_, _) => const CarregandoConta(),
+      ),
+      GoRoute(
+        path: Rotas.bemVindo,
+        name: Rotas.nomeBemVindo,
+        builder: (_, _) => const EscolherNome(),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => AppShell(navigationShell: shell),
@@ -213,19 +227,35 @@ GoRouter criarAppRouter({
   );
 }
 
-// sem login so as telas de auth; logado nao volta para elas
-// a nao ser no meio da recuperacao de senha
-String? redirecionarAuth(AuthProvider auth, String rota) {
+// sem login so as telas de auth; logado espera o perfil e o nome
+// e nao volta para elas, a nao ser no meio da recuperacao de senha
+String? redirecionarAuth(
+  AuthProvider auth,
+  UsuarioProvider usuario,
+  String rota,
+) {
   final deAuth = Rotas.deAuth.contains(rota);
-  final destino = switch (auth.logado) {
-    false when !deAuth => Rotas.entrar,
-    false
-        when rota == Rotas.confirmarEmailCompleto &&
-            auth.emailPendente == null =>
-      Rotas.entrar,
-    true when deAuth && !auth.recuperandoSenha => Rotas.inicio,
-    _ => null,
-  };
+  final antesDoShell =
+      deAuth || rota == Rotas.carregando || rota == Rotas.bemVindo;
+  final perfilPronto = usuario.carregamento == Carregamento.pronto;
+
+  final String? destino;
+  if (!auth.logado) {
+    final semPendente =
+        rota == Rotas.confirmarEmailCompleto && auth.emailPendente == null;
+    destino = !deAuth || semPendente ? Rotas.entrar : null;
+  } else if (auth.recuperandoSenha) {
+    destino = null;
+  } else if (!perfilPronto) {
+    destino = Rotas.carregando;
+  } else if (usuario.usuario.precisaNome) {
+    destino = Rotas.bemVindo;
+  } else {
+    destino = antesDoShell ? Rotas.inicio : null;
+  }
+
+  // ja esta la
+  if (destino == rota) return null;
   if (destino != null) AppLog.info(TagLog.rota, 'redirect $rota -> $destino');
   return destino;
 }

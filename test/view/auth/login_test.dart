@@ -3,11 +3,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:grimorio/app/router/rotas.dart';
 import 'package:grimorio/model/metodo_login.dart';
 import 'package:grimorio/service/supabase/auth_erro.dart';
+import 'package:grimorio/view/auth/escolher_nome.dart';
 import 'package:grimorio/view/auth/login_email.dart';
 import 'package:grimorio/view/home/home.dart';
 
 import '../../helpers/auth_falso.dart';
 import '../../helpers/auth_teste.dart';
+import '../../helpers/perfil_falso.dart';
 import '../../helpers/ultimo_login_falso.dart';
 
 void main() {
@@ -134,5 +136,70 @@ void main() {
     await tester.tapOnText(find.textRange.ofSubstring('Termos de uso'));
     await tester.pump();
     expect(find.text('Termos de uso em breve.'), findsOneWidget);
+  });
+
+  testWidgets('Google com perfil sem nome abre "Como quer ser chamado?"', (
+    tester,
+  ) async {
+    await abrirAuth(
+      tester,
+      Rotas.entrar,
+      auth: AuthServiceFalso(logado: false, nomeDoProvedor: 'Bruno Lima'),
+      perfis: PerfilServiceFalso.semNome(),
+    );
+    await tocarTexto(tester, 'Continuar com Google');
+
+    expect(rotaAtual(tester), Rotas.bemVindo);
+    expect(find.byType(EscolherNome), findsOneWidget);
+    expect(find.text('Como quer ser chamado?'), findsOneWidget);
+    expect(find.text('Bruno Lima'), findsOneWidget);
+  });
+
+  testWidgets('Google cancelado fica no login sem mensagem', (tester) async {
+    final ultimo = UltimoLoginFalso(MetodoLogin.email);
+    await abrirAuth(
+      tester,
+      Rotas.entrar,
+      auth: AuthServiceFalso(logado: false, google: ResultadoSocial.cancelado),
+      ultimoLogin: ultimo,
+    );
+    await tocarTexto(tester, 'Continuar com Google');
+
+    expect(rotaAtual(tester), Rotas.entrar);
+    expect(find.byType(SnackBar), findsNothing);
+    expect(ultimo.salvo, MetodoLogin.email);
+    semErroTecnico();
+  });
+
+  testWidgets('Apple cancelada fica no login sem mensagem', (tester) async {
+    await abrirAuth(
+      tester,
+      Rotas.entrar,
+      auth: AuthServiceFalso(logado: false, apple: ResultadoSocial.cancelado),
+    );
+    await tocarTexto(tester, 'Continuar com Apple');
+
+    expect(rotaAtual(tester), Rotas.entrar);
+    expect(find.byType(SnackBar), findsNothing);
+  });
+
+  testWidgets('Google indisponível pede para usar o e-mail', (tester) async {
+    await abrirAuth(
+      tester,
+      Rotas.entrar,
+      auth: AuthServiceFalso(
+        logado: false,
+        google: const ResultadoSocial.erro(TipoErroAuth.indisponivel),
+      ),
+    );
+    await tocarTexto(tester, 'Continuar com Google');
+
+    expect(
+      find.text(
+        'Esse jeito de entrar ainda não está disponível. Use o e-mail.',
+      ),
+      findsOneWidget,
+    );
+    semErroTecnico();
   });
 }

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import 'app_teste.dart';
 import 'auth_falso.dart';
+import 'perfil_falso.dart';
 import 'ultimo_login_falso.dart';
 
 // app deslogado aberto numa rota de login
@@ -12,13 +13,14 @@ Future<AuthServiceFalso> abrirAuth(
   String rota, {
   AuthServiceFalso? auth,
   UltimoLoginFalso? ultimoLogin,
+  PerfilServiceFalso? perfis,
 }) async {
   tester.view.physicalSize = const Size(1800, 2796);
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
   final service = auth ?? AuthServiceFalso(logado: false);
   await tester.pumpWidget(
-    appDeTeste(rota, auth: service, ultimoLogin: ultimoLogin),
+    appDeTeste(rota, auth: service, ultimoLogin: ultimoLogin, perfis: perfis),
   );
   await tester.pumpAndSettle();
   return service;
@@ -50,7 +52,14 @@ Finder textoRico(String texto) => find.text(texto, findRichText: true);
 
 // nada de erro tecnico na tela
 void semErroTecnico() {
-  for (final termo in ['Exception', 'AuthException', 'Supabase', 'Null']) {
+  for (final termo in [
+    'Exception',
+    'AuthException',
+    'Supabase',
+    'Null',
+    'GoogleSignIn',
+    'SignInWithApple',
+  ]) {
     expect(find.textContaining(termo), findsNothing, reason: termo);
   }
 }
