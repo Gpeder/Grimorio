@@ -20,12 +20,26 @@ class ContaFalsa {
   bool confirmada;
 }
 
+// o que o google ou a apple respondem no falso
+class ResultadoSocial {
+  const ResultadoSocial._(this.erro);
+  const ResultadoSocial.erro(TipoErroAuth tipo) : this._(tipo);
+
+  static const sucesso = ResultadoSocial._(null);
+  static const cancelado = ResultadoSocial._(TipoErroAuth.cancelado);
+
+  final TipoErroAuth? erro;
+}
+
 // auth em memoria, sem supabase
 class AuthServiceFalso implements AuthService {
   AuthServiceFalso({
     bool logado = true,
     this.atraso = Duration.zero,
     this.codigoCerto = '123456',
+    this.google = ResultadoSocial.sucesso,
+    this.apple = ResultadoSocial.sucesso,
+    this.nomeDoProvedor,
   }) {
     contas[usuarioMock.email] = ContaFalsa(
       id: usuarioMock.id,
@@ -46,6 +60,16 @@ class AuthServiceFalso implements AuthService {
 
   // o proximo metodo chamado falha com esse tipo
   TipoErroAuth? proximoErro;
+
+  ResultadoSocial google;
+  ResultadoSocial apple;
+
+  // conta em que o google e a apple entram
+  String idSocial = usuarioMock.id;
+  String emailSocial = usuarioMock.email;
+
+  @override
+  String? nomeDoProvedor;
 
   String? _usuarioId;
   String? _email;
@@ -75,17 +99,17 @@ class AuthServiceFalso implements AuthService {
     _logar(conta.id, email);
   }
 
-  // o navegador volta com a conta mock
   @override
-  Future<void> entrarComApple() async {
-    await _passo('entrarComApple');
-    _logar(usuarioMock.id, usuarioMock.email);
-  }
+  Future<void> entrarComGoogle() => _social('entrarComGoogle', google);
 
   @override
-  Future<void> entrarComGoogle() async {
-    await _passo('entrarComGoogle');
-    _logar(usuarioMock.id, usuarioMock.email);
+  Future<void> entrarComApple() => _social('entrarComApple', apple);
+
+  Future<void> _social(String metodo, ResultadoSocial resultado) async {
+    await _passo(metodo);
+    final erro = resultado.erro;
+    if (erro != null) throw AuthErro(erro);
+    _logar(idSocial, emailSocial);
   }
 
   @override
@@ -144,6 +168,8 @@ class AuthServiceFalso implements AuthService {
   @override
   Future<void> sair() async {
     await _passo('sair');
+    // o real tambem sai do google
+    chamadas['sairGoogle'] = vezes('sairGoogle') + 1;
     _usuarioId = null;
     _email = null;
     _logado.add(false);

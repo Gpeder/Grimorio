@@ -70,9 +70,12 @@ class AppProviders extends StatelessWidget {
           update: (_, cliente, _) => CondicaoService(cliente),
         ),
         // supabase
-        Provider<AuthService>(create: (_) => auth ?? SupabaseAuthService()),
         Provider<PerfilService>(
           create: (_) => perfis ?? SupabasePerfilService(),
+        ),
+        Provider<AuthService>(
+          create: (context) =>
+              auth ?? SupabaseAuthService(perfis: context.read()),
         ),
         // sessao
         ChangeNotifierProvider(

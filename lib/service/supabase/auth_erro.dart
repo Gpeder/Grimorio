@@ -1,7 +1,10 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/services.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:grimorio/app/log/erro_amigavel.dart';
+import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 enum TipoErroAuth {
@@ -15,6 +18,9 @@ enum TipoErroAuth {
   muitasTentativas('Muitas tentativas. Espere um pouco.'),
   semConexao('Sem conexão. Confira a internet.'),
   semConfiguracao('O app está sem a configuração do servidor.'),
+  indisponivel('Esse jeito de entrar ainda não está disponível. Use o e-mail.'),
+  // fechou a janela do google ou da apple, a tela nao mostra nada
+  cancelado(''),
   desconhecido('Algo deu errado. Tente de novo.');
 
   const TipoErroAuth(this.mensagem);
@@ -44,8 +50,39 @@ class AuthErro implements Exception, ErroAmigavel {
     SocketException() ||
     TimeoutException() ||
     HttpException() => const AuthErro(TipoErroAuth.semConexao),
+    GoogleSignInException(:final code, :final description) => switch (code) {
+      GoogleSignInExceptionCode.canceled => const AuthErro(
+        TipoErroAuth.cancelado,
+      ),
+      GoogleSignInExceptionCode.clientConfigurationError ||
+      GoogleSignInExceptionCode.providerConfigurationError ||
+      GoogleSignInExceptionCode.uiUnavailable => AuthErro(
+        TipoErroAuth.indisponivel,
+        codigo: code.name,
+      ),
+      _ => AuthErro(_rede(description), codigo: code.name),
+    },
+    SignInWithAppleAuthorizationException(:final code, :final message) =>
+      code == AuthorizationErrorCode.canceled
+          ? const AuthErro(TipoErroAuth.cancelado)
+          : AuthErro(_rede(message), codigo: code.name),
+    SignInWithAppleNotSupportedException() => const AuthErro(
+      TipoErroAuth.indisponivel,
+    ),
+    SignInWithAppleException() => const AuthErro(TipoErroAuth.desconhecido),
+    PlatformException(:final code, :final message) => AuthErro(
+      _rede('$code $message'),
+      codigo: code,
+    ),
     _ => const AuthErro(TipoErroAuth.desconhecido),
   };
+
+  // os pacotes do google e da apple so dizem que e rede pelo texto
+  static TipoErroAuth _rede(String? texto) {
+    final t = texto?.toLowerCase() ?? '';
+    final rede = t.contains('network') || t.contains('internet');
+    return rede ? TipoErroAuth.semConexao : TipoErroAuth.desconhecido;
+  }
 
   // code da api, com o texto como reserva para servidor antigo
   static TipoErroAuth tipoDoCodigo(

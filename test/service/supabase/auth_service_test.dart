@@ -18,4 +18,12 @@ void main() {
     );
     expect(auth.usuarioId, isNull);
   });
+
+  test('sem env.json o Google e a Apple não vazam erro dos pacotes', () async {
+    final auth = SupabaseAuthService();
+    for (final entrar in [auth.entrarComGoogle, auth.entrarComApple]) {
+      await expectLater(entrar(), throwsA(isA<AuthErro>()));
+    }
+    expect(auth.nomeDoProvedor, isNull);
+  });
 }

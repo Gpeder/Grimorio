@@ -1,8 +1,11 @@
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:grimorio/app/log/mensagem_erro.dart';
 import 'package:grimorio/service/supabase/auth_erro.dart';
+import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 void main() {
@@ -76,5 +79,71 @@ void main() {
       mensagemDeErro(const AuthErro(TipoErroAuth.credenciaisInvalidas)),
       'E-mail ou senha errados.',
     );
+  });
+
+  group('google e apple', () {
+    test('cancelar o google vira cancelado, sem mensagem', () {
+      final erro = AuthErro.de(
+        const GoogleSignInException(code: GoogleSignInExceptionCode.canceled),
+      );
+      expect(erro.tipo, TipoErroAuth.cancelado);
+      expect(erro.mensagem, isEmpty);
+    });
+
+    test('cancelar a apple vira cancelado', () {
+      final erro = AuthErro.de(
+        const SignInWithAppleAuthorizationException(
+          code: AuthorizationErrorCode.canceled,
+          message: 'The user canceled',
+        ),
+      );
+      expect(erro.tipo, TipoErroAuth.cancelado);
+    });
+
+    test('configuração errada do google vira indisponível', () {
+      final erro = AuthErro.de(
+        const GoogleSignInException(
+          code: GoogleSignInExceptionCode.clientConfigurationError,
+        ),
+      );
+      expect(erro.tipo, TipoErroAuth.indisponivel);
+      expect(erro.mensagem, contains('Use o e-mail'));
+    });
+
+    test('rede caída nos pacotes vira sem conexão', () {
+      expect(
+        AuthErro.de(
+          const GoogleSignInException(
+            code: GoogleSignInExceptionCode.unknownError,
+            description: 'Network error',
+          ),
+        ).tipo,
+        TipoErroAuth.semConexao,
+      );
+      expect(
+        AuthErro.de(PlatformException(code: 'network_error')).tipo,
+        TipoErroAuth.semConexao,
+      );
+    });
+
+    test('resto vira desconhecido', () {
+      expect(
+        AuthErro.de(
+          const GoogleSignInException(
+            code: GoogleSignInExceptionCode.interrupted,
+          ),
+        ).tipo,
+        TipoErroAuth.desconhecido,
+      );
+      expect(
+        AuthErro.de(
+          const SignInWithAppleAuthorizationException(
+            code: AuthorizationErrorCode.failed,
+            message: 'x',
+          ),
+        ).tipo,
+        TipoErroAuth.desconhecido,
+      );
+    });
   });
 }
