@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:grimorio/app/config/ambiente.dart';
 import 'package:grimorio/app/log/app_log.dart';
+import 'package:grimorio/app/router/rotas.dart';
 import 'package:grimorio/service/supabase/auth_erro.dart';
 import 'package:grimorio/service/supabase/perfil_service.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
@@ -20,6 +21,9 @@ abstract class AuthService {
   String? get nomeDoProvedor;
   Future<void> entrar(String email, String senha);
   Future<void> entrarComGoogle();
+
+  // no android abre o navegador e volta antes do login: a sessao chega
+  // depois pelo logadoMudou
   Future<void> entrarComApple();
   Future<void> cadastrar(String nome, String email, String senha);
   Future<void> confirmarCadastro(String email, String codigo);
@@ -118,6 +122,9 @@ class SupabaseAuthService implements AuthService {
 
   @override
   Future<void> entrarComApple() => _rodar('entrarComApple', (auth) async {
+    if (defaultTargetPlatform == TargetPlatform.android) {
+      return _appleNoNavegador(auth);
+    }
     final rawNonce = auth.generateRawNonce();
     final hashedNonce = sha256.convert(utf8.encode(rawNonce)).toString();
 
@@ -144,6 +151,16 @@ class SupabaseAuthService implements AuthService {
         .join(' ');
     if (nome.isNotEmpty) await _salvarNomeApple(auth, nome);
   });
+
+  // sem sdk da apple no android; por aqui a apple nao manda o nome
+  Future<void> _appleNoNavegador(GoTrueClient auth) async {
+    final abriu = await auth.signInWithOAuth(
+      OAuthProvider.apple,
+      redirectTo: Rotas.callbackAuth,
+      authScreenLaunchMode: LaunchMode.externalApplication,
+    );
+    if (!abriu) throw const AuthErro(TipoErroAuth.desconhecido);
+  }
 
   // a apple so manda o nome no primeiro login; erro aqui nao desfaz o login
   Future<void> _salvarNomeApple(GoTrueClient auth, String nome) async {

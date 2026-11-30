@@ -22,13 +22,17 @@ class ContaFalsa {
 
 // o que o google ou a apple respondem no falso
 class ResultadoSocial {
-  const ResultadoSocial._(this.erro);
+  const ResultadoSocial._(this.erro, {this.navegador = false});
   const ResultadoSocial.erro(TipoErroAuth tipo) : this._(tipo);
 
   static const sucesso = ResultadoSocial._(null);
   static const cancelado = ResultadoSocial._(TipoErroAuth.cancelado);
 
+  // apple no android: volta sem sessao, que chega no completarLogin
+  static const peloNavegador = ResultadoSocial._(null, navegador: true);
+
   final TipoErroAuth? erro;
+  final bool navegador;
 }
 
 // auth em memoria, sem supabase
@@ -109,8 +113,11 @@ class AuthServiceFalso implements AuthService {
     await _passo(metodo);
     final erro = resultado.erro;
     if (erro != null) throw AuthErro(erro);
-    _logar(idSocial, emailSocial);
+    if (!resultado.navegador) _logar(idSocial, emailSocial);
   }
+
+  // o navegador voltou pelo grimorio://login-callback
+  void completarLogin() => _logar(idSocial, emailSocial);
 
   @override
   Future<void> cadastrar(String nome, String email, String senha) async {

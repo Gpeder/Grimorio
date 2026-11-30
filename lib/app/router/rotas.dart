@@ -12,6 +12,10 @@ class Rotas {
   static const carregando = '/carregando';
   static const bemVindo = '/bem-vindo';
 
+  // volta do navegador no login com apple no android (nao e rota do router)
+  static const esquemaApp = 'grimorio';
+  static const callbackAuth = '$esquemaApp://login-callback';
+
   // abertas sem login
   static const deAuth = {
     entrar,

@@ -48,12 +48,24 @@ GoRouter criarAppRouter({
   String inicial = Rotas.inicio,
 }) {
   final raiz = GlobalKey<NavigatorState>(debugLabel: 'raiz');
+  late final GoRouter router;
 
-  return GoRouter(
+  // o callback do login fica com o supabase; o router nao sai do lugar
+  String? redirecionar(GoRouterState state) {
+    if (state.uri.scheme == Rotas.esquemaApp) {
+      final atual = router.routerDelegate.currentConfiguration;
+      final volta = atual.isEmpty ? Rotas.inicio : atual.uri.toString();
+      AppLog.info(TagLog.rota, 'callback do login ignorado, fica em $volta');
+      return volta;
+    }
+    return redirecionarAuth(auth, usuario, state.uri.path);
+  }
+
+  return router = GoRouter(
     navigatorKey: raiz,
     initialLocation: inicial,
     refreshListenable: Listenable.merge([auth, usuario]),
-    redirect: (_, state) => redirecionarAuth(auth, usuario, state.uri.path),
+    redirect: (_, state) => redirecionar(state),
     errorBuilder: (context, state) {
       AppLog.aviso(TagLog.rota, 'rota nao existe: ${state.uri}');
       return EstadoNaoEncontrado(onVoltar: () => context.go(Rotas.inicio));

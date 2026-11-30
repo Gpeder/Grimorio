@@ -94,6 +94,19 @@ void main() {
     });
   });
 
+  testWidgets('o callback grimorio:// do login não troca de tela', (
+    tester,
+  ) async {
+    await tester.pumpWidget(appDeTeste(Rotas.herois));
+    await tester.pumpAndSettle();
+
+    await tester.binding.handlePushRoute('${Rotas.callbackAuth}?code=abc');
+    await tester.pumpAndSettle();
+
+    expect(rotaAtual(tester), Rotas.herois);
+    expect(find.text('Página não encontrada'), findsNothing);
+  });
+
   group('redirecionarAuth', () {
     (AuthProvider, UsuarioProvider) criar(AuthServiceFalso service) {
       final auth = AuthProvider(service);

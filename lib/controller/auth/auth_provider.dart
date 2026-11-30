@@ -17,6 +17,7 @@ class AuthProvider extends ChangeNotifier {
         AppLog.info(TagLog.auth, logado ? 'sessao aberta' : 'sessao fechada');
         final metodo = _metodoPendente;
         if (logado && metodo != null) _lembrar(metodo);
+        if (logado && _esperandoNavegador) _pararDeEsperar();
         notifyListeners();
       },
       onError: (Object e, StackTrace stack) =>
@@ -36,11 +37,20 @@ class AuthProvider extends ChangeNotifier {
   // metodo da tentativa em curso, vira o ultimo quando a sessao abre
   MetodoLogin? _metodoPendente;
 
+  // apple no android: o navegador abriu e a sessao ainda nao chegou
+  bool _esperandoNavegador = false;
+  Timer? _desistir;
+
+  // voltou ao app sem login: fechou o navegador
+  static const esperaVolta = Duration(seconds: 3);
+
   bool get logado => _service.usuarioId != null;
   String? get usuarioId => _service.usuarioId;
   String? get email => _service.email;
   bool get carregando => _carregando;
   MetodoLogin? get ultimoMetodo => _ultimoMetodo;
+  MetodoLogin? get metodoPendente => _metodoPendente;
+  bool get esperandoNavegador => _esperandoNavegador;
 
   // e-mail esperando o codigo de confirmacao
   String? get emailPendente => _emailPendente;
@@ -85,26 +95,59 @@ class AuthProvider extends ChangeNotifier {
   Future<void> entrarComApple() =>
       _social(MetodoLogin.apple, _service.entrarComApple);
 
-  // cancelar e silencioso: so desliga o carregando
+  // cancelar e silencioso; pelo navegador fica carregando ate a sessao chegar
   Future<void> _social(
     MetodoLogin metodo,
     Future<void> Function() entrar,
   ) async {
+    _metodoPendente = metodo;
+    _carregando = true;
+    notifyListeners();
+    var esperar = false;
     try {
-      await _acao('entrar ${metodo.name}', () async {
-        _metodoPendente = metodo;
-        try {
-          await entrar();
-        } catch (_) {
-          _metodoPendente = null;
-          rethrow;
-        }
+      await entrar();
+      if (!logado) {
+        esperar = true;
+        AppLog.info(
+          TagLog.auth,
+          'entrar ${metodo.name}: esperando o navegador',
+        );
+      } else if (_metodoPendente == metodo) {
         // a sessao pode abrir antes do evento do logadoMudou chegar
-        if (logado && _metodoPendente == metodo) await _lembrar(metodo);
-      });
+        await _lembrar(metodo);
+      }
     } on AuthErro catch (erro) {
+      _metodoPendente = null;
       if (erro.tipo != TipoErroAuth.cancelado) rethrow;
+    } catch (e, stack) {
+      _metodoPendente = null;
+      AppLog.erro(TagLog.auth, 'entrar ${metodo.name}', erro: e, stack: stack);
+      throw const AuthErro(TipoErroAuth.desconhecido);
+    } finally {
+      _esperandoNavegador = esperar && !logado;
+      if (!_esperandoNavegador) _carregando = false;
+      notifyListeners();
     }
+  }
+
+  // a tela avisa quando o app volta; sem login em 3 s desiste em silencio
+  void voltouAoApp() {
+    if (!_esperandoNavegador) return;
+    _desistir?.cancel();
+    _desistir = Timer(esperaVolta, () {
+      if (!_esperandoNavegador || logado) return;
+      AppLog.info(TagLog.auth, 'navegador fechado sem login');
+      _metodoPendente = null;
+      _pararDeEsperar();
+      notifyListeners();
+    });
+  }
+
+  void _pararDeEsperar() {
+    _desistir?.cancel();
+    _desistir = null;
+    _esperandoNavegador = false;
+    _carregando = false;
   }
 
   Future<void> cadastrar(String nome, String email, String senha) =>
@@ -207,6 +250,7 @@ class AuthProvider extends ChangeNotifier {
 
   @override
   void dispose() {
+    _desistir?.cancel();
     _assinatura?.cancel();
     super.dispose();
   }

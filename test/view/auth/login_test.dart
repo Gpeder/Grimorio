@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:grimorio/app/router/rotas.dart';
@@ -201,5 +202,47 @@ void main() {
       findsOneWidget,
     );
     semErroTecnico();
+  });
+
+  testWidgets('no Android também aparece "Continuar com Apple"', (
+    tester,
+  ) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    await abrirAuth(tester, Rotas.entrar);
+    expect(find.text('Continuar com Apple'), findsOneWidget);
+    debugDefaultTargetPlatformOverride = null;
+  });
+
+  testWidgets('Apple pelo navegador espera a sessão e entra', (tester) async {
+    final ultimo = UltimoLoginFalso();
+    final auth = await abrirAuth(
+      tester,
+      Rotas.entrar,
+      auth: AuthServiceFalso(
+        logado: false,
+        apple: ResultadoSocial.peloNavegador,
+      ),
+      ultimoLogin: ultimo,
+    );
+    // o botao gira enquanto o navegador esta aberto
+    await tester.tap(find.text('Continuar com Apple'));
+    await tester.pump();
+    await tester.pump();
+
+    expect(rotaAtual(tester), Rotas.entrar);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('login-apple')),
+        matching: find.byType(CircularProgressIndicator),
+      ),
+      findsOneWidget,
+    );
+    expect(ultimo.salvo, isNull);
+
+    auth.completarLogin();
+    await tester.pumpAndSettle();
+
+    expect(rotaAtual(tester), Rotas.inicio);
+    expect(ultimo.salvo, MetodoLogin.apple);
   });
 }

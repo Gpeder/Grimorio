@@ -206,6 +206,34 @@ void main() {
       expect(auth.nomeDoProvedor, 'Bruno Lima');
     });
 
+    test(
+      'Apple pelo navegador salva o método só quando a sessão chega',
+      () async {
+        service = AuthServiceFalso(
+          logado: false,
+          apple: ResultadoSocial.peloNavegador,
+        );
+        ultimo = UltimoLoginFalso();
+        auth = AuthProvider(service, ultimoLogin: ultimo);
+        addTearDown(auth.dispose);
+
+        await auth.entrarComApple();
+        expect(auth.logado, isFalse);
+        expect(auth.carregando, isTrue);
+        expect(auth.esperandoNavegador, isTrue);
+        expect(auth.ultimoMetodo, isNull);
+
+        service.completarLogin();
+        await Future<void>.delayed(Duration.zero);
+
+        expect(auth.logado, isTrue);
+        expect(auth.ultimoMetodo, MetodoLogin.apple);
+        expect(ultimo.salvo, MetodoLogin.apple);
+        expect(auth.carregando, isFalse);
+        expect(auth.esperandoNavegador, isFalse);
+      },
+    );
+
     test('sair também sai do Google', () async {
       criarSocial();
       await auth.entrarComGoogle();
@@ -213,5 +241,28 @@ void main() {
       expect(service.vezes('sairGoogle'), 1);
       expect(auth.logado, isFalse);
     });
+  });
+
+  testWidgets('voltou do navegador sem login desiste em 3 s, calado', (
+    tester,
+  ) async {
+    final service = AuthServiceFalso(
+      logado: false,
+      apple: ResultadoSocial.peloNavegador,
+    );
+    final ultimo = UltimoLoginFalso(MetodoLogin.google);
+    final auth = AuthProvider(service, ultimoLogin: ultimo);
+    addTearDown(auth.dispose);
+
+    await auth.entrarComApple();
+    auth.voltouAoApp();
+    await tester.pump(const Duration(seconds: 2));
+    expect(auth.carregando, isTrue);
+
+    await tester.pump(const Duration(seconds: 1));
+    expect(auth.carregando, isFalse);
+    expect(auth.esperandoNavegador, isFalse);
+    expect(auth.metodoPendente, isNull);
+    expect(ultimo.salvo, MetodoLogin.google);
   });
 }

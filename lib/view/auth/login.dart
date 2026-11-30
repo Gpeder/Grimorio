@@ -24,13 +24,24 @@ class _LoginState extends State<Login> {
   static const _larguraMaxima = 480.0;
   static const _alturaMinimaTopo = 240.0;
 
-  // botao que esta esperando o navegador
+  // botao que esta esperando o google ou a apple
   MetodoLogin? _tocado;
+
+  // apple no android volta do navegador
+  late final AppLifecycleListener _ciclo;
 
   @override
   void initState() {
     super.initState();
-    context.read<AuthProvider>().carregarUltimoMetodo();
+    final auth = context.read<AuthProvider>();
+    auth.carregarUltimoMetodo();
+    _ciclo = AppLifecycleListener(onResume: auth.voltouAoApp);
+  }
+
+  @override
+  void dispose() {
+    _ciclo.dispose();
+    super.dispose();
   }
 
   Future<void> _social(MetodoLogin metodo) async {
@@ -38,7 +49,7 @@ class _LoginState extends State<Login> {
     if (auth.carregando) return;
     setState(() => _tocado = metodo);
     try {
-      // a sessao chega depois e o router leva para o inicio
+      // com a sessao o router leva para o inicio ou o /bem-vindo
       await switch (metodo) {
         MetodoLogin.apple => auth.entrarComApple(),
         _ => auth.entrarComGoogle(),
@@ -70,7 +81,9 @@ class _LoginState extends State<Login> {
       texto: texto,
       icone: icone,
       ultimoUsado: ultimo == metodo,
-      carregando: _tocado == metodo,
+      carregando:
+          _tocado == metodo ||
+          (auth.esperandoNavegador && auth.metodoPendente == metodo),
       onPressed: carregando ? null : () => _social(metodo),
     );
 
