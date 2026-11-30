@@ -5,7 +5,7 @@ import 'package:grimorio/app/theme/app_spacing.dart';
 import 'package:grimorio/model/campanha.dart';
 import 'package:grimorio/model/personagem.dart';
 import 'package:grimorio/widgets/appcard.dart';
-import 'package:grimorio/widgets/avatar_circle.dart';
+import 'package:grimorio/widgets/avatares_herois.dart';
 import 'package:grimorio/widgets/etiqueta.dart';
 import 'package:grimorio/widgets/progress_bar.dart';
 
@@ -102,7 +102,7 @@ class CampanhaCard extends StatelessWidget {
                     const SizedBox(height: AppSpacing.small + 4),
                     Row(
                       children: [
-                        _Avatares(herois: herois),
+                        AvataresHerois(herois: herois),
                         const SizedBox(width: AppSpacing.small),
                         Expanded(
                           child: Text(
@@ -134,35 +134,6 @@ class CampanhaCard extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _Avatares extends StatelessWidget {
-  const _Avatares({required this.herois});
-
-  final List<Personagem> herois;
-
-  static const _raio = 14.0;
-  static const _passo = 20.0;
-
-  @override
-  Widget build(BuildContext context) {
-    if (herois.isEmpty) return const SizedBox.shrink();
-    final lado = _raio * 2 + 4;
-
-    return SizedBox(
-      height: lado,
-      width: lado + _passo * (herois.length - 1),
-      child: Stack(
-        children: [
-          for (var i = 0; i < herois.length; i++)
-            Positioned(
-              left: _passo * i,
-              child: AvatarCircle(imagePath: herois[i].retrato, radius: _raio),
-            ),
-        ],
-      ),
     );
   }
 }
