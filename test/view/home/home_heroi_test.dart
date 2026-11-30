@@ -4,6 +4,7 @@ import 'package:grimorio/app/router/rotas.dart';
 import 'package:grimorio/model/campanha.dart';
 import 'package:grimorio/view/campaign/heroi/campanha_heroi.dart';
 import 'package:grimorio/view/home/components/campanha_ativa.dart';
+import 'package:grimorio/view/home/components/mesa_mestre_card.dart';
 import 'package:grimorio/view/home/components/missao_ativa_card.dart';
 
 import '../../fixtures/campanha_mock.dart';
@@ -119,5 +120,24 @@ void main() {
     expect(find.byType(CampanhaAtiva), findsNothing);
     expect(find.byType(MissaoAtivaCard), findsNothing);
     expect(find.textContaining('alfenda'), findsNothing);
+  });
+
+  testWidgets('herói e Mestre vê a campanha dele e a mesa que mestra', (
+    tester,
+  ) async {
+    final trono = campanhasMock.firstWhere((c) => c.id == 'o-trono-de-cinzas');
+    expect(trono.mestreId, 'u_gustavo');
+    await abrir(tester, BancoFalso(campanhas: [valfenda, trono]));
+
+    await rolarAte(tester, naCampanha(valfenda.nome));
+    expect(find.byType(CampanhaAtiva), findsOneWidget);
+
+    final mesa = find.descendant(
+      of: find.byType(MesaMestreCard),
+      matching: find.text(trono.nome),
+    );
+    await rolarAte(tester, mesa);
+    expect(mesa, findsOneWidget);
+    expect(find.text('Quer jogar também? Criar herói'), findsNothing);
   });
 }

@@ -53,7 +53,9 @@ void main() {
     expect(find.text(personagemAtivoMock.nome), findsWidgets);
   });
 
-  testWidgets('mestre sem herói vê "Nenhum herói ainda"', (tester) async {
+  testWidgets('mestre sem herói vê a mesa, não "Nenhum herói ainda"', (
+    tester,
+  ) async {
     final trono = campanhasMock.where((c) => c.mestreId == 'u_gustavo');
     await abrir(
       tester,
@@ -62,8 +64,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('PRIMEIRO ACESSO'), findsNothing);
-    expect(find.text('Nenhum herói ainda'), findsOneWidget);
-    expect(find.widgetWithText(ElevatedButton, 'Criar herói'), findsOneWidget);
+    expect(find.text('Nenhum herói ainda'), findsNothing);
+    expect(find.text('SUA MESA'), findsOneWidget);
+    expect(find.widgetWithText(ElevatedButton, 'Criar herói'), findsNothing);
   });
 
   testWidgets('erro na carga mostra "Tentar de novo" e carrega', (
