@@ -53,7 +53,8 @@ App Flutter de apoio a campanhas de D&D 5e na mesa. Dados da API Open5e v2 (SRD 
 
 ### Login e Supabase
 
-- Login obrigatório. Rotas de auth (`/entrar`, `/cadastro`, `/cadastro/confirmar`, `/recuperar-senha`) ficam fora do shell; o redirect está em `app_router.dart` (`redirecionarAuth`), ouvindo o `AuthProvider`. Durante `recuperandoSenha` o logado não é mandado para `/inicio`.
+- Login obrigatório. Rotas de auth (`/entrar`, `/entrar/email`, `/cadastro`, `/cadastro/confirmar`, `/recuperar-senha`) ficam fora do shell; o redirect está em `app_router.dart` (`redirecionarAuth`), ouvindo o `AuthProvider`. Durante `recuperandoSenha` o logado não é mandado para `/inicio`.
+- `/entrar` é a escolha (Apple, Google por OAuth do Supabase, ou e-mail). O último método fica no aparelho pelo `UltimoLoginService` (`lib/service/local/`); testes usam `UltimoLoginFalso`.
 - Confirmação de e-mail e recuperação de senha por código de 6 números (sem link, sem deep link). Telas em `lib/view/auth/`.
 - Supabase só por service (`lib/service/supabase/`): interface + implementação (`AuthService`, `PerfilService`, `PersonagemService`, `CampanhaService`, `MissaoService`, `NpcService`, `MesaService`, `RealtimeService`). Os do banco vão juntos em `ServicosBanco` (o `AppProviders` aceita de fora). Testes usam `AuthServiceFalso`, `PerfilServiceFalso` e `BancoFalso` (`test/helpers/`, dados de `test/fixtures/`); `telaDeTeste`/`appDeTeste` já abrem logados (`logado: false` para testar auth).
 - Dados só pelos services do Supabase. Nome de tabela, coluna de filtro, select e RPC só em `BancoRotas` (nada de `.from('...')` solto fora de `lib/service/supabase/`). Todo `PostgrestException` sai do service como `BancoErro`.

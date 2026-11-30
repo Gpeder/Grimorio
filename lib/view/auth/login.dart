@@ -1,21 +1,18 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:grimorio/app/router/rotas.dart';
 import 'package:grimorio/app/theme/app_spacing.dart';
 import 'package:grimorio/controller/auth/auth_provider.dart';
-import 'package:grimorio/controller/auth/validador_auth.dart';
+import 'package:grimorio/model/metodo_login.dart';
 import 'package:grimorio/service/supabase/auth_erro.dart';
-import 'package:grimorio/view/auth/components/auth_footer.dart';
-import 'package:grimorio/view/auth/components/auth_header.dart';
-import 'package:grimorio/view/auth/components/auth_layout.dart';
-import 'package:grimorio/view/auth/components/botao_auth.dart';
-import 'package:grimorio/view/auth/components/campo_auth.dart';
-import 'package:grimorio/widgets/appcard.dart';
+import 'package:grimorio/view/auth/components/login_header.dart';
+import 'package:grimorio/view/auth/components/metodo_login_button.dart';
+import 'package:grimorio/view/auth/components/termos_footer.dart';
 import 'package:grimorio/widgets/snack_bar.dart';
 import 'package:pixelarticons/pixel.dart';
 import 'package:provider/provider.dart';
 
+// porta de entrada: apple, google ou e-mail
 class Login extends StatefulWidget {
   const Login({super.key});
 
@@ -24,108 +21,135 @@ class Login extends StatefulWidget {
 }
 
 class _LoginState extends State<Login> {
-  final _email = TextEditingController();
-  final _senha = TextEditingController();
+  static const _larguraMaxima = 480.0;
+  static const _alturaMinimaTopo = 240.0;
 
-  // valida so depois do primeiro toque em Entrar
-  bool _tentou = false;
+  // botao que esta esperando o navegador
+  MetodoLogin? _tocado;
 
   @override
-  void dispose() {
-    _email.dispose();
-    _senha.dispose();
-    super.dispose();
+  void initState() {
+    super.initState();
+    context.read<AuthProvider>().carregarUltimoMetodo();
   }
 
-  String? get _erroEmail => _tentou ? ValidadorAuth.email(_email.text) : null;
-  String? get _erroSenha =>
-      _tentou ? ValidadorAuth.senhaLogin(_senha.text) : null;
-
-  void _digitou(String _) {
-    if (_tentou) setState(() {});
-  }
-
-  Future<void> _entrar() async {
+  Future<void> _social(MetodoLogin metodo) async {
     final auth = context.read<AuthProvider>();
     if (auth.carregando) return;
-    setState(() => _tentou = true);
-    if (_erroEmail != null || _erroSenha != null) return;
-
+    setState(() => _tocado = metodo);
     try {
-      // logou: o router leva para o inicio
-      await auth.entrar(_email.text, _senha.text);
-      TextInput.finishAutofillContext();
+      // a sessao chega depois e o router leva para o inicio
+      await switch (metodo) {
+        MetodoLogin.apple => auth.entrarComApple(),
+        _ => auth.entrarComGoogle(),
+      };
     } on AuthErro catch (e, stack) {
-      if (!mounted) return;
-      if (e.tipo == TipoErroAuth.emailNaoConfirmado) {
-        mostrarAviso(context, 'Confirme seu e-mail. Mandamos um código novo.');
-        context.pushNamed(Rotas.nomeConfirmarEmail);
-        return;
+      if (mounted) {
+        mostrarErro(context, e, stack: stack, onde: 'entrar ${metodo.name}');
       }
-      mostrarErro(context, e, stack: stack, onde: 'entrar');
+    } finally {
+      if (mounted) setState(() => _tocado = null);
     }
   }
 
+  void _emBreve(String pagina) => mostrarAviso(context, '$pagina em breve.');
+
   @override
   Widget build(BuildContext context) {
-    final carregando = context.watch<AuthProvider>().carregando;
+    final auth = context.watch<AuthProvider>();
+    final carregando = auth.carregando;
+    final ultimo = auth.ultimoMetodo;
+    final baixo = MediaQuery.paddingOf(context).bottom;
 
-    return AuthLayout(
-      header: const AuthHeader(
-        titulo: 'Grimório',
-        subtitulo: 'Sua mesa, sem papel',
-        comLogo: true,
-      ),
-      rodape: AuthFooter(
-        pergunta: 'Ainda não tem conta?',
-        acao: 'Criar conta',
-        onTap: () => context.pushNamed(Rotas.nomeCadastro),
-      ),
-      children: [
-        AutofillGroup(
-          child: AppCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                CampoAuth(
-                  key: const ValueKey('login-email'),
-                  rotulo: 'E-mail',
-                  controller: _email,
-                  icone: Pixel.mail,
-                  dica: 'voce@email.com',
-                  erro: _erroEmail,
-                  teclado: TextInputType.emailAddress,
-                  autofillHints: const [AutofillHints.email],
-                  onChanged: _digitou,
-                ),
-                const SizedBox(height: AppSpacing.medium),
-                CampoAuth.senha(
-                  key: const ValueKey('login-senha'),
-                  rotulo: 'Senha',
-                  controller: _senha,
-                  dica: 'Sua senha',
-                  erro: _erroSenha,
-                  textInputAction: TextInputAction.done,
-                  autofillHints: const [AutofillHints.password],
-                  onChanged: _digitou,
-                  onSubmitted: (_) => _entrar(),
-                ),
-                const SizedBox(height: AppSpacing.medium),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: TextButton(
-                    onPressed: () =>
-                        context.pushNamed(Rotas.nomeRecuperarSenha),
-                    child: const Text('Esqueci minha senha'),
+    MetodoLoginButton social(
+      MetodoLogin metodo,
+      String texto,
+      IconData icone,
+    ) => MetodoLoginButton(
+      key: ValueKey('login-${metodo.name}'),
+      texto: texto,
+      icone: icone,
+      ultimoUsado: ultimo == metodo,
+      carregando: _tocado == metodo,
+      onPressed: carregando ? null : () => _social(metodo),
+    );
+
+    return Scaffold(
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final topo = (constraints.maxHeight / 2).clamp(
+            _alturaMinimaTopo,
+            double.infinity,
+          );
+
+          return CustomScrollView(
+            slivers: [
+              // ilustracao e logo
+              SliverToBoxAdapter(child: LoginHeader(altura: topo)),
+              // metodos e termos
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: _larguraMaxima),
+                    child: Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        AppSpacing.large,
+                        AppSpacing.large,
+                        AppSpacing.large,
+                        AppSpacing.large + baixo,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          social(
+                            MetodoLogin.apple,
+                            'Continuar com Apple',
+                            Pixel.apple,
+                          ),
+                          const SizedBox(height: AppSpacing.medium),
+                          social(
+                            MetodoLogin.google,
+                            'Continuar com Google',
+                            Pixel.google,
+                          ),
+                          const SizedBox(height: AppSpacing.large),
+                          Wrap(
+                            alignment: WrapAlignment.center,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            spacing: AppSpacing.small,
+                            runSpacing: AppSpacing.small,
+                            children: [
+                              TextButton(
+                                onPressed: carregando
+                                    ? null
+                                    : () => context.pushNamed(
+                                        Rotas.nomeEntrarEmail,
+                                      ),
+                                child: const Text('Continuar com e-mail'),
+                              ),
+                              if (ultimo == MetodoLogin.email)
+                                const SeloUltimoUsado(),
+                            ],
+                          ),
+                          const Spacer(),
+                          const SizedBox(height: AppSpacing.large),
+                          TermosFooter(
+                            onTermos: () => _emBreve('Termos de uso'),
+                            onPrivacidade: () =>
+                                _emBreve('Política de privacidade'),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: AppSpacing.large),
-        BotaoAuth(texto: 'Entrar', carregando: carregando, onPressed: _entrar),
-      ],
+              ),
+            ],
+          );
+        },
+      ),
     );
   }
 }

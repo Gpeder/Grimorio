@@ -9,6 +9,10 @@ abstract class AuthService {
   String? get email;
   Stream<bool> get logadoMudou;
   Future<void> entrar(String email, String senha);
+
+  // abre o navegador; a sessao chega depois pelo logadoMudou
+  Future<void> entrarComApple();
+  Future<void> entrarComGoogle();
   Future<void> cadastrar(String nome, String email, String senha);
   Future<void> confirmarCadastro(String email, String codigo);
   Future<void> reenviarConfirmacao(String email);
@@ -43,6 +47,23 @@ class SupabaseAuthService implements AuthService {
     'entrar',
     (auth) => auth.signInWithPassword(email: email, password: senha),
   );
+
+  @override
+  Future<void> entrarComApple() =>
+      _rodar('entrarComApple', (auth) => _social(auth, OAuthProvider.apple));
+
+  @override
+  Future<void> entrarComGoogle() =>
+      _rodar('entrarComGoogle', (auth) => _social(auth, OAuthProvider.google));
+
+  // volta para o app pelo redirect do env.json
+  Future<void> _social(GoTrueClient auth, OAuthProvider provedor) async {
+    final abriu = await auth.signInWithOAuth(
+      provedor,
+      redirectTo: Ambiente.redirectAuth.isEmpty ? null : Ambiente.redirectAuth,
+    );
+    if (!abriu) throw const AuthErro(TipoErroAuth.desconhecido);
+  }
 
   @override
   Future<void> cadastrar(String nome, String email, String senha) =>

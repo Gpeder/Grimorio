@@ -10,6 +10,7 @@ abstract final class AppImages {
   static const bg7 = 'images/bg/bg_7.webp';
   static const bg8 = 'images/bg/bg_8.webp';
   static const bgCastelo = 'images/bg/castelo.webp';
+  static const loginBg = 'images/bg/login_bg.webp';
 
   // logo
   static const logo = 'images/logo/logo.webp';

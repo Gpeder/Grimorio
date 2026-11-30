@@ -170,7 +170,7 @@ class _RecuperarSenhaState extends State<RecuperarSenha> {
             ? AuthFooter(
                 pergunta: 'Lembrou a senha?',
                 acao: 'Entrar',
-                onTap: () => context.go(Rotas.entrar),
+                onTap: () => context.go(Rotas.entrarEmailCompleto),
               )
             : null,
         children: conteudo,

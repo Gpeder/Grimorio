@@ -75,6 +75,19 @@ class AuthServiceFalso implements AuthService {
     _logar(conta.id, email);
   }
 
+  // o navegador volta com a conta mock
+  @override
+  Future<void> entrarComApple() async {
+    await _passo('entrarComApple');
+    _logar(usuarioMock.id, usuarioMock.email);
+  }
+
+  @override
+  Future<void> entrarComGoogle() async {
+    await _passo('entrarComGoogle');
+    _logar(usuarioMock.id, usuarioMock.email);
+  }
+
   @override
   Future<void> cadastrar(String nome, String email, String senha) async {
     await _passo('cadastrar');

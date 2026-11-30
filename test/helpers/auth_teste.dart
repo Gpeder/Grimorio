@@ -4,18 +4,22 @@ import 'package:go_router/go_router.dart';
 
 import 'app_teste.dart';
 import 'auth_falso.dart';
+import 'ultimo_login_falso.dart';
 
 // app deslogado aberto numa rota de login
 Future<AuthServiceFalso> abrirAuth(
   WidgetTester tester,
   String rota, {
   AuthServiceFalso? auth,
+  UltimoLoginFalso? ultimoLogin,
 }) async {
   tester.view.physicalSize = const Size(1800, 2796);
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
   final service = auth ?? AuthServiceFalso(logado: false);
-  await tester.pumpWidget(appDeTeste(rota, auth: service));
+  await tester.pumpWidget(
+    appDeTeste(rota, auth: service, ultimoLogin: ultimoLogin),
+  );
   await tester.pumpAndSettle();
   return service;
 }

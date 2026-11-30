@@ -3,15 +3,20 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:grimorio/app/log/app_log.dart';
 import 'package:grimorio/controller/auth/validador_auth.dart';
+import 'package:grimorio/model/metodo_login.dart';
 import 'package:grimorio/service/supabase/auth_erro.dart';
+import 'package:grimorio/service/local/ultimo_login_service.dart';
 import 'package:grimorio/service/supabase/auth_service.dart';
 
 // sessao do usuario, as acoes relancam AuthErro para a tela
 class AuthProvider extends ChangeNotifier {
-  AuthProvider(this._service) {
+  AuthProvider(this._service, {UltimoLoginService? ultimoLogin})
+    : _ultimoLogin = ultimoLogin ?? PrefsUltimoLoginService() {
     _assinatura = _service.logadoMudou.listen(
       (logado) {
         AppLog.info(TagLog.auth, logado ? 'sessao aberta' : 'sessao fechada');
+        final metodo = _metodoPendente;
+        if (logado && metodo != null) _lembrar(metodo);
         notifyListeners();
       },
       onError: (Object e, StackTrace stack) =>
@@ -20,16 +25,22 @@ class AuthProvider extends ChangeNotifier {
   }
 
   final AuthService _service;
+  final UltimoLoginService _ultimoLogin;
   StreamSubscription<bool>? _assinatura;
 
   bool _carregando = false;
   String? _emailPendente;
   bool _recuperandoSenha = false;
+  MetodoLogin? _ultimoMetodo;
+
+  // metodo da tentativa em curso, vira o ultimo quando a sessao abre
+  MetodoLogin? _metodoPendente;
 
   bool get logado => _service.usuarioId != null;
   String? get usuarioId => _service.usuarioId;
   String? get email => _service.email;
   bool get carregando => _carregando;
+  MetodoLogin? get ultimoMetodo => _ultimoMetodo;
 
   // e-mail esperando o codigo de confirmacao
   String? get emailPendente => _emailPendente;
@@ -37,8 +48,21 @@ class AuthProvider extends ChangeNotifier {
   // o codigo de recuperacao ja abre a sessao, o router espera a senha nova
   bool get recuperandoSenha => _recuperandoSenha;
 
+  // le do aparelho; se falhar fica sem selo
+  Future<void> carregarUltimoMetodo() async {
+    try {
+      final metodo = await _ultimoLogin.ler();
+      if (metodo == _ultimoMetodo) return;
+      _ultimoMetodo = metodo;
+      notifyListeners();
+    } catch (e, stack) {
+      AppLog.erro(TagLog.auth, 'ler ultimo login', erro: e, stack: stack);
+    }
+  }
+
   Future<void> entrar(String email, String senha) => _acao('entrar', () async {
     final limpo = ValidadorAuth.limparEmail(email);
+    _metodoPendente = MetodoLogin.email;
     try {
       await _service.entrar(limpo, senha);
       _emailPendente = null;
@@ -52,6 +76,16 @@ class AuthProvider extends ChangeNotifier {
     }
   });
 
+  Future<void> entrarComApple() => _acao('entrarComApple', () {
+    _metodoPendente = MetodoLogin.apple;
+    return _service.entrarComApple();
+  });
+
+  Future<void> entrarComGoogle() => _acao('entrarComGoogle', () {
+    _metodoPendente = MetodoLogin.google;
+    return _service.entrarComGoogle();
+  });
+
   Future<void> cadastrar(String nome, String email, String senha) =>
       _acao('cadastrar', () async {
         final limpo = ValidadorAuth.limparEmail(email);
@@ -63,6 +97,7 @@ class AuthProvider extends ChangeNotifier {
       _acao('confirmarCadastro', () async {
         final email = _emailPendente;
         if (email == null) throw const AuthErro(TipoErroAuth.desconhecido);
+        _metodoPendente = MetodoLogin.email;
         await _service.confirmarCadastro(email, codigo.trim());
         _emailPendente = null;
       });
@@ -82,6 +117,7 @@ class AuthProvider extends ChangeNotifier {
   Future<void> confirmarCodigoSenha(String email, String codigo) =>
       _acao('confirmarCodigoSenha', () async {
         _recuperandoSenha = true;
+        _metodoPendente = MetodoLogin.email;
         try {
           await _service.confirmarCodigoSenha(
             ValidadorAuth.limparEmail(email),
@@ -111,6 +147,17 @@ class AuthProvider extends ChangeNotifier {
     _emailPendente = null;
     _recuperandoSenha = false;
   });
+
+  // tela muda na hora, o aparelho grava depois
+  Future<void> _lembrar(MetodoLogin metodo) async {
+    _metodoPendente = null;
+    _ultimoMetodo = metodo;
+    try {
+      await _ultimoLogin.salvar(metodo);
+    } catch (e, stack) {
+      AppLog.erro(TagLog.auth, 'salvar ultimo login', erro: e, stack: stack);
+    }
+  }
 
   Future<void> _reenviarSemFalhar(String email) async {
     try {

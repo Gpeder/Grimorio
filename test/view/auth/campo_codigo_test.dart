@@ -64,7 +64,12 @@ void main() {
   });
 
   // celular pequeno: nada estoura
-  for (final rota in [Rotas.entrar, Rotas.cadastro, Rotas.recuperarSenha]) {
+  for (final rota in [
+    Rotas.entrar,
+    Rotas.entrarEmailCompleto,
+    Rotas.cadastro,
+    Rotas.recuperarSenha,
+  ]) {
     testWidgets('$rota cabe numa tela de 320 x 568', (tester) async {
       tester.view.physicalSize = const Size(640, 1136);
       tester.view.devicePixelRatio = 2;

@@ -5,19 +5,17 @@ import 'package:grimorio/app/theme/app_spacing.dart';
 import 'package:grimorio/widgets/image_bg.dart';
 import 'package:pixelarticons/pixel.dart';
 
-// castelo no topo; no login o logo faz o papel do titulo
+// castelo no topo com titulo e subtitulo
 class AuthHeader extends StatelessWidget {
   const AuthHeader({
     super.key,
     required this.titulo,
     required this.subtitulo,
-    this.comLogo = false,
     this.onVoltar,
   });
 
   final String titulo;
   final String subtitulo;
-  final bool comLogo;
   final VoidCallback? onVoltar;
 
   @override
@@ -28,7 +26,7 @@ class AuthHeader extends StatelessWidget {
 
     return ImageBg(
       imagePath: AppImages.bgCastelo,
-      height: (comLogo ? 250 : 150) + topo,
+      height: 150 + topo,
       overlayOpacity: 0.4,
       padding: EdgeInsets.fromLTRB(
         AppSpacing.large,
@@ -48,28 +46,18 @@ class AuthHeader extends StatelessWidget {
               ),
             ),
           Align(
-            alignment: comLogo ? Alignment.center : Alignment.bottomLeft,
+            alignment: Alignment.bottomLeft,
             child: Column(
               mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: comLogo
-                  ? CrossAxisAlignment.center
-                  : CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (comLogo)
-                  Image.asset(
-                    AppImages.logo,
-                    height: 120,
-                    filterQuality: FilterQuality.none,
-                    semanticLabel: titulo,
-                  )
-                else
-                  Text(
-                    titulo,
-                    style: textTheme.headlineSmall?.copyWith(
-                      color: AppColors.secondary,
-                      fontWeight: FontWeight.bold,
-                    ),
+                Text(
+                  titulo,
+                  style: textTheme.headlineSmall?.copyWith(
+                    color: AppColors.secondary,
+                    fontWeight: FontWeight.bold,
                   ),
+                ),
                 const SizedBox(height: 4),
                 Text(
                   subtitulo,

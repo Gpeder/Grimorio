@@ -7,6 +7,7 @@ import 'auth_falso.dart';
 import 'banco_falso.dart';
 import 'dio_falso.dart';
 import 'perfil_falso.dart';
+import 'ultimo_login_falso.dart';
 
 // o banco falso enxerga como quem esta logado no auth falso
 BancoFalso _banco(BancoFalso? banco, AuthServiceFalso auth) =>
@@ -19,6 +20,7 @@ Widget telaDeTeste(
   AuthServiceFalso? auth,
   PerfilServiceFalso? perfis,
   BancoFalso? banco,
+  UltimoLoginFalso? ultimoLogin,
   bool logado = true,
 }) {
   final a = auth ?? AuthServiceFalso(logado: logado);
@@ -27,6 +29,7 @@ Widget telaDeTeste(
     auth: a,
     perfis: perfis ?? PerfilServiceFalso(),
     banco: _banco(banco, a).servicos,
+    ultimoLogin: ultimoLogin ?? UltimoLoginFalso(),
     child: MaterialApp(theme: AppTheme.dark, home: tela),
   );
 }
@@ -38,6 +41,7 @@ Widget appDeTeste(
   AuthServiceFalso? auth,
   PerfilServiceFalso? perfis,
   BancoFalso? banco,
+  UltimoLoginFalso? ultimoLogin,
   bool logado = true,
 }) {
   final a = auth ?? AuthServiceFalso(logado: logado);
@@ -47,5 +51,6 @@ Widget appDeTeste(
     auth: a,
     perfis: perfis ?? PerfilServiceFalso(),
     banco: _banco(banco, a).servicos,
+    ultimoLogin: ultimoLogin ?? UltimoLoginFalso(),
   );
 }

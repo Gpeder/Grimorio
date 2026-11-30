@@ -158,6 +158,14 @@ Funções de regra que saíram do model ou da tela foram para `lib/controller/` 
 | `mostrarSheetOpcoes` | `mostrarOpcoesSheet` |  |  |
 | `mostrarSheetPerfil` | `mostrarPerfilSheet` |  |  |
 
+## Login
+
+| antigo | novo | arquivo antigo | arquivo novo |
+| --- | --- | --- | --- |
+| `Login` | `LoginEmail` | `lib/view/auth/login.dart` | `lib/view/auth/login_email.dart` |
+
+`Login` agora é a escolha entre Apple, Google e e-mail; o formulário saiu para `/entrar/email`.
+
 ## Widgets compartilhados
 
 | antigo | novo | arquivo antigo | arquivo novo |

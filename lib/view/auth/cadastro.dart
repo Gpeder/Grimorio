@@ -78,7 +78,7 @@ class _CadastroState extends State<Cadastro> {
       rodape: AuthFooter(
         pergunta: 'Já tem conta?',
         acao: 'Entrar',
-        onTap: () => context.go(Rotas.entrar),
+        onTap: () => context.go(Rotas.entrarEmailCompleto),
       ),
       children: [
         AutofillGroup(

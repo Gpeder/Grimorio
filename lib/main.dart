@@ -9,6 +9,7 @@ import 'package:grimorio/app/router/rotas.dart';
 import 'package:grimorio/app/theme/app_theme.dart';
 import 'package:grimorio/controller/auth/auth_provider.dart';
 import 'package:grimorio/service/api/api_client.dart';
+import 'package:grimorio/service/local/ultimo_login_service.dart';
 import 'package:grimorio/service/supabase/auth_service.dart';
 import 'package:grimorio/service/supabase/perfil_service.dart';
 import 'package:grimorio/service/supabase/servicos_banco.dart';
@@ -65,6 +66,7 @@ class GrimorioApp extends StatelessWidget {
     this.auth,
     this.perfis,
     this.banco,
+    this.ultimoLogin,
   });
 
   final String inicial;
@@ -72,6 +74,7 @@ class GrimorioApp extends StatelessWidget {
   final AuthService? auth;
   final PerfilService? perfis;
   final ServicosBanco? banco;
+  final UltimoLoginService? ultimoLogin;
 
   @override
   Widget build(BuildContext context) {
@@ -80,6 +83,7 @@ class GrimorioApp extends StatelessWidget {
       auth: auth,
       perfis: perfis,
       banco: banco,
+      ultimoLogin: ultimoLogin,
       child: _AppComRotas(inicial: inicial),
     );
   }

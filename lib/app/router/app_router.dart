@@ -12,6 +12,7 @@ import 'package:grimorio/controller/grimoire/estado_lista.dart';
 import 'package:grimorio/view/auth/cadastro.dart';
 import 'package:grimorio/view/auth/confirmar_email.dart';
 import 'package:grimorio/view/auth/login.dart';
+import 'package:grimorio/view/auth/login_email.dart';
 import 'package:grimorio/view/auth/recuperar_senha.dart';
 import 'package:grimorio/view/campaign/campaign.dart';
 import 'package:grimorio/view/campaign/heroi/campanha_heroi.dart';
@@ -59,6 +60,13 @@ GoRouter criarAppRouter({
         path: Rotas.entrar,
         name: Rotas.nomeEntrar,
         builder: (_, _) => const Login(),
+        routes: [
+          GoRoute(
+            path: Rotas.entrarEmail,
+            name: Rotas.nomeEntrarEmail,
+            builder: (_, _) => const LoginEmail(),
+          ),
+        ],
       ),
       GoRoute(
         path: Rotas.cadastro,

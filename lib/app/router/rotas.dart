@@ -1,6 +1,8 @@
 class Rotas {
   // login, fora do shell
   static const entrar = '/entrar';
+  static const entrarEmail = 'email'; // /entrar/email
+  static const entrarEmailCompleto = '$entrar/$entrarEmail';
   static const cadastro = '/cadastro';
   static const confirmarEmail = 'confirmar'; // /cadastro/confirmar
   static const confirmarEmailCompleto = '$cadastro/$confirmarEmail';
@@ -9,6 +11,7 @@ class Rotas {
   // abertas sem login
   static const deAuth = {
     entrar,
+    entrarEmailCompleto,
     cadastro,
     confirmarEmailCompleto,
     recuperarSenha,
@@ -46,6 +49,7 @@ class Rotas {
 
   // nomes
   static const nomeEntrar = 'entrar';
+  static const nomeEntrarEmail = 'entrar-email';
   static const nomeCadastro = 'cadastro';
   static const nomeConfirmarEmail = 'confirmar-email';
   static const nomeRecuperarSenha = 'recuperar-senha';

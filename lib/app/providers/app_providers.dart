@@ -12,6 +12,7 @@ import 'package:grimorio/service/open5e/condicao_service.dart';
 import 'package:grimorio/service/open5e/especie_service.dart';
 import 'package:grimorio/service/open5e/item_service.dart';
 import 'package:grimorio/service/open5e/magia_service.dart';
+import 'package:grimorio/service/local/ultimo_login_service.dart';
 import 'package:grimorio/service/open5e/monstro_service.dart';
 import 'package:grimorio/service/supabase/auth_service.dart';
 import 'package:grimorio/service/supabase/perfil_service.dart';
@@ -26,6 +27,7 @@ class AppProviders extends StatelessWidget {
     this.auth,
     this.perfis,
     this.banco,
+    this.ultimoLogin,
   });
 
   final Widget child;
@@ -37,6 +39,7 @@ class AppProviders extends StatelessWidget {
   final AuthService? auth;
   final PerfilService? perfis;
   final ServicosBanco? banco;
+  final UltimoLoginService? ultimoLogin;
 
   @override
   Widget build(BuildContext context) {
@@ -73,7 +76,8 @@ class AppProviders extends StatelessWidget {
         ),
         // sessao
         ChangeNotifierProvider(
-          create: (context) => AuthProvider(context.read()),
+          create: (context) =>
+              AuthProvider(context.read(), ultimoLogin: ultimoLogin),
         ),
         // tabelas do banco
         Provider<ServicosBanco>(
