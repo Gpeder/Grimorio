@@ -34,6 +34,7 @@ abstract class AuthService {
   Future<void> sair();
 }
 
+// TODO(apple): ao apagar a conta, revogar o token da apple (exigencia da app store para quem usa sign in with apple)
 class SupabaseAuthService implements AuthService {
   SupabaseAuthService({this._cliente, this._perfis});
 
@@ -82,7 +83,7 @@ class SupabaseAuthService implements AuthService {
   @override
   Future<void> entrarComGoogle() => _rodar('entrarComGoogle', (auth) async {
     if (!Ambiente.googleConfigurado) {
-      AppLog.erro(TagLog.auth, 'GOOGLE_WEB_CLIENT_ID vazio');
+      AppLog.erro(TagLog.auth, 'google sem client id web no env.json');
       throw const AuthErro(TipoErroAuth.indisponivel);
     }
     await _iniciarGoogle();

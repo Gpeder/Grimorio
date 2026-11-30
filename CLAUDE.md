@@ -54,7 +54,9 @@ App Flutter de apoio a campanhas de D&D 5e na mesa. Dados da API Open5e v2 (SRD 
 ### Login e Supabase
 
 - Login obrigatório. Rotas de auth (`/entrar`, `/entrar/email`, `/cadastro`, `/cadastro/confirmar`, `/recuperar-senha`) ficam fora do shell; o redirect está em `app_router.dart` (`redirecionarAuth`), ouvindo o `AuthProvider`. Durante `recuperandoSenha` o logado não é mandado para `/inicio`.
-- `/entrar` é a escolha (Apple, Google por OAuth do Supabase, ou e-mail). O último método fica no aparelho pelo `UltimoLoginService` (`lib/service/local/`); testes usam `UltimoLoginFalso`.
+- `/entrar` é a escolha (Apple, Google ou e-mail). O último método fica no aparelho pelo `UltimoLoginService` (`lib/service/local/`); testes usam `UltimoLoginFalso`.
+- Login social só pelo `AuthService` (`google_sign_in` e `sign_in_with_apple` só em `lib/service/`): Google e Apple no iOS por `signInWithIdToken`; Apple no Android pelo navegador (`Rotas.callbackAuth`, a sessão chega pelo `logadoMudou`). Cancelar é silencioso (`TipoErroAuth.cancelado`, o `AuthProvider` não relança). Testes usam `ResultadoSocial` no `AuthServiceFalso`.
+- Logado passa por `/carregando` até o perfil chegar; perfil sem nome (Google/Apple sem nome) passa por `/bem-vindo` (`EscolherNome`) antes do shell. O router ouve `AuthProvider` e `UsuarioProvider` e é criado uma vez só.
 - Confirmação de e-mail e recuperação de senha por código de 6 números (sem link, sem deep link). Telas em `lib/view/auth/`.
 - Supabase só por service (`lib/service/supabase/`): interface + implementação (`AuthService`, `PerfilService`, `PersonagemService`, `CampanhaService`, `MissaoService`, `NpcService`, `MesaService`, `RealtimeService`). Os do banco vão juntos em `ServicosBanco` (o `AppProviders` aceita de fora). Testes usam `AuthServiceFalso`, `PerfilServiceFalso` e `BancoFalso` (`test/helpers/`, dados de `test/fixtures/`); `telaDeTeste`/`appDeTeste` já abrem logados (`logado: false` para testar auth).
 - Dados só pelos services do Supabase. Nome de tabela, coluna de filtro, select e RPC só em `BancoRotas` (nada de `.from('...')` solto fora de `lib/service/supabase/`). Todo `PostgrestException` sai do service como `BancoErro`.
@@ -62,7 +64,7 @@ App Flutter de apoio a campanhas de D&D 5e na mesa. Dados da API Open5e v2 (SRD 
 - Update só das colunas que mudaram: o gerenciador calcula o valor novo e o `camposMudados` (`model/json.dart`, colunas nos gerenciadores) escolhe o que vai.
 - Toques rápidos na ficha (HP, espaço de magia, condição) e notas do mestre: tela muda na hora, salva depois de 600 ms parado (`PersonagensProvider.esperaToque`); se falhar, volta o valor e `mostrarErro`.
 - Realtime por tela de campanha: `CampanhaMestre`/`CampanhaHeroi` chamam `ouvir(id)` ao abrir e cancelam no `dispose`; evento → recarrega a campanha (a RLS corta o que foi escondido). Puxar para atualizar também recarrega. Os heróis do usuário são ouvidos pelo `PersonagensProvider` depois do login.
-- Chaves no `env.json` (fora do git, modelo em `env.example.json`), rodar com `--dart-define-from-file=env.json`. Nunca `service_role` no app.
+- Chaves no `env.json` (fora do git, modelo em `env.example.json`), rodar com `--dart-define-from-file=env.json`. Nunca `service_role` no app. IDs do Google (`GOOGLE_WEB_CLIENT_ID`, `GOOGLE_IOS_CLIENT_ID`) só pelo `Ambiente`; nenhum ID de verdade no código.
 - Erros do Supabase viram `AuthErro` (auth) ou `ApiErro` (banco). Tudo que o usuário vê implementa `ErroAmigavel`.
 - Atualizar no banco só os campos que mudaram (`GerenciadorPerfil.camposMudados`), nunca a linha inteira.
 - Migrations em `supabase/migrations/`, testes SQL (pgTAP) em `supabase/tests/`.

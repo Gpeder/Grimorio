@@ -74,6 +74,31 @@ Antes de rodar, no painel do Supabase:
 4. **SMTP:** o e-mail padrão do Supabase manda pouquíssimos e-mails por hora. Para testar serve. Antes de publicar, configurar SMTP próprio (ex.: Resend).
 5. **Project Settings → API:** copiar a URL e a chave pública (anon/publishable) para o `env.json`. **Nunca** a `service_role`.
 
+### Login social
+
+Google e Apple entram pelo `signInWithIdToken` do Supabase. No Android a Apple abre o navegador e volta por `grimorio://login-callback`. Conta sem nome passa pela tela "Como quer ser chamado?".
+
+**Google Cloud (APIs e serviços → Credenciais):**
+
+1. Tela de consentimento OAuth: nome "Grimório RPG", escopos `email`, `profile`, `openid`.
+2. Cliente OAuth **Web**: o ID vai no `env.json` (`GOOGLE_WEB_CLIENT_ID`) e no Supabase.
+3. Cliente OAuth **iOS** com o bundle ID `io.github.gpeder.grimorio`: o ID vai no `env.json` (`GOOGLE_IOS_CLIENT_ID`). O "iOS URL scheme" (`com.googleusercontent.apps.xxxx`) substitui o `com.googleusercontent.apps.TROCAR-PELO-IOS-CLIENT-ID` em `ios/Runner/Info.plist`.
+4. Cliente OAuth **Android** com o package `io.github.gpeder.grimorio` e o SHA-1. Um cliente para cada SHA-1: debug (`cd android && ./gradlew signingReport`), upload e o da **Play App Signing** (Play Console → Integridade do app). Sem o da Play, o login funciona no debug e quebra na loja.
+
+**Apple Developer:**
+
+5. Identifiers → App ID do app → ligar **Sign in with Apple**. No Xcode, Runner → Signing & Capabilities → **+ Sign in with Apple** (o `Runner.entitlements` já existe).
+6. Keys → nova chave com Sign in with Apple → baixar o `.p8` (só baixa uma vez; guardar fora do git). Anotar Key ID e Team ID.
+7. Identifiers → **Services ID** (ex.: `io.github.gpeder.grimorio.web`) com Sign in with Apple ligado, domínio `<ref>.supabase.co` e retorno `https://<ref>.supabase.co/auth/v1/callback`. Só é usado no Android.
+
+**Supabase (Authentication → Sign In / Providers):**
+
+8. **Google:** ligado. Client IDs: o **Web** primeiro, depois iOS e Android, separados por vírgula. Client Secret do cliente Web. Ligar **"Skip nonce check"** (o `google_sign_in` no iOS não manda nonce).
+9. **Apple:** ligado. Client IDs: o bundle ID do app e o Services ID. Secret Key gerada com o `.p8` (o painel tem o gerador).
+   > **A secret da Apple vence em 6 meses.** Gerada em: `____-__-__` · gerar de novo até: `____-__-__`. Vencida, a Apple no Android para de entrar.
+10. **Authentication → URL Configuration → Redirect URLs:** adicionar `grimorio://login-callback`.
+11. **"Allow manual linking"** desligado. O Supabase já junta contas com o **mesmo e-mail confirmado** (e-mail + Google = uma conta só).
+
 Banco (precisa do [Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started) e do Docker):
 
 ```sh

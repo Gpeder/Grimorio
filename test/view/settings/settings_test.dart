@@ -12,6 +12,7 @@ import '../../fixtures/campanha_mock.dart';
 import '../../fixtures/personagem_mock.dart';
 import '../../fixtures/usuario_mock.dart';
 import '../../helpers/app_teste.dart';
+import '../../helpers/auth_falso.dart';
 import '../../helpers/perfil_falso.dart';
 
 void main() {
@@ -175,5 +176,19 @@ void main() {
 
     expect(find.byType(Login), findsOneWidget);
     expect(find.byType(Settings), findsNothing);
+  });
+
+  testWidgets('e-mail escondido da Apple aparece como veio', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    const relay = 'k7x2p9@privaterelay.appleid.com';
+    final auth = AuthServiceFalso(logado: false)..emailSocial = relay;
+    await auth.entrarComApple();
+
+    await tester.pumpWidget(appDeTeste(Rotas.ajustes, auth: auth));
+    await tester.pump();
+
+    expect(noPerfil(relay), findsOneWidget);
   });
 }
