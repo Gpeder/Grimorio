@@ -45,6 +45,18 @@ flutter run --dart-define-from-file=env.json
 
 No VS Code o `.vscode/launch.json` já passa o `env.json`.
 
+## Gerar APK
+
+```sh
+flutter build apk --release --dart-define-from-file=env.json
+```
+
+O arquivo sai em `build/app/outputs/flutter-apk/app-release.apk`.
+
+- Sem `--dart-define-from-file`, o APK sai sem as chaves (sem Supabase e sem Google).
+- O release está assinado com a chave de debug, então o SHA-1 de debug cadastrado no Google Cloud vale.
+- Enquanto a tela de consentimento estiver em teste, o Google só deixa entrar os e-mails em "Usuários de teste".
+
 ## Testes
 
 ```sh
