@@ -65,6 +65,9 @@ class Usuario {
   final bool confirmarApagar;
   final DateTime? compendioAtualizadoEm;
 
+  // entrou pelo google/apple sem nome: passa pelo /bem-vindo
+  bool get precisaNome => nome.trim().isEmpty;
+
   factory Usuario.fromJson(Map<String, dynamic> json) => Usuario(
     id: json['id'] as String? ?? '',
     nome: json['nome'] as String? ?? '',

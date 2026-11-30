@@ -76,15 +76,36 @@ class AuthProvider extends ChangeNotifier {
     }
   });
 
-  Future<void> entrarComApple() => _acao('entrarComApple', () {
-    _metodoPendente = MetodoLogin.apple;
-    return _service.entrarComApple();
-  });
+  // nome que veio do google ou da apple, para sugerir no /bem-vindo
+  String? get nomeDoProvedor => _service.nomeDoProvedor;
 
-  Future<void> entrarComGoogle() => _acao('entrarComGoogle', () {
-    _metodoPendente = MetodoLogin.google;
-    return _service.entrarComGoogle();
-  });
+  Future<void> entrarComGoogle() =>
+      _social(MetodoLogin.google, _service.entrarComGoogle);
+
+  Future<void> entrarComApple() =>
+      _social(MetodoLogin.apple, _service.entrarComApple);
+
+  // cancelar e silencioso: so desliga o carregando
+  Future<void> _social(
+    MetodoLogin metodo,
+    Future<void> Function() entrar,
+  ) async {
+    try {
+      await _acao('entrar ${metodo.name}', () async {
+        _metodoPendente = metodo;
+        try {
+          await entrar();
+        } catch (_) {
+          _metodoPendente = null;
+          rethrow;
+        }
+        // a sessao pode abrir antes do evento do logadoMudou chegar
+        if (logado && _metodoPendente == metodo) await _lembrar(metodo);
+      });
+    } on AuthErro catch (erro) {
+      if (erro.tipo != TipoErroAuth.cancelado) rethrow;
+    }
+  }
 
   Future<void> cadastrar(String nome, String email, String senha) =>
       _acao('cadastrar', () async {

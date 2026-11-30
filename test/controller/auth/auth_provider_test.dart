@@ -1,12 +1,14 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:grimorio/controller/auth/auth_provider.dart';
 import 'package:grimorio/controller/settings/usuario_provider.dart';
+import 'package:grimorio/model/metodo_login.dart';
 import 'package:grimorio/model/usuario.dart';
 import 'package:grimorio/service/supabase/auth_erro.dart';
 
 import '../../fixtures/usuario_mock.dart';
 import '../../helpers/auth_falso.dart';
 import '../../helpers/perfil_falso.dart';
+import '../../helpers/ultimo_login_falso.dart';
 
 void main() {
   late AuthServiceFalso service;
@@ -148,5 +150,68 @@ void main() {
       erroDo(TipoErroAuth.semConexao),
     );
     expect(auth.carregando, isFalse);
+  });
+
+  group('google e apple', () {
+    late UltimoLoginFalso ultimo;
+
+    void criarSocial({
+      ResultadoSocial google = ResultadoSocial.sucesso,
+      MetodoLogin? salvo,
+    }) {
+      service = AuthServiceFalso(logado: false, google: google);
+      ultimo = UltimoLoginFalso(salvo);
+      auth = AuthProvider(service, ultimoLogin: ultimo);
+      addTearDown(auth.dispose);
+    }
+
+    test('Google ok fica logado e vira o último método', () async {
+      criarSocial();
+      await auth.entrarComGoogle();
+      expect(auth.logado, isTrue);
+      expect(auth.ultimoMetodo, MetodoLogin.google);
+      expect(ultimo.salvo, MetodoLogin.google);
+      expect(auth.carregando, isFalse);
+    });
+
+    test('Google cancelado não relança e não muda o último', () async {
+      criarSocial(google: ResultadoSocial.cancelado, salvo: MetodoLogin.email);
+      await auth.carregarUltimoMetodo();
+      final estados = <bool>[];
+      auth.addListener(() => estados.add(auth.carregando));
+
+      await auth.entrarComGoogle();
+
+      expect(auth.logado, isFalse);
+      expect(auth.carregando, isFalse);
+      expect(estados.last, isFalse);
+      expect(auth.ultimoMetodo, MetodoLogin.email);
+      expect(ultimo.salvo, MetodoLogin.email);
+    });
+
+    test('Google com erro relança e não salva o método', () async {
+      criarSocial(google: const ResultadoSocial.erro(TipoErroAuth.semConexao));
+      await expectLater(
+        auth.entrarComGoogle(),
+        erroDo(TipoErroAuth.semConexao),
+      );
+      expect(auth.carregando, isFalse);
+      expect(auth.ultimoMetodo, isNull);
+      expect(ultimo.salvo, isNull);
+    });
+
+    test('nomeDoProvedor vem do service', () {
+      criarSocial();
+      service.nomeDoProvedor = 'Bruno Lima';
+      expect(auth.nomeDoProvedor, 'Bruno Lima');
+    });
+
+    test('sair também sai do Google', () async {
+      criarSocial();
+      await auth.entrarComGoogle();
+      await auth.sair();
+      expect(service.vezes('sairGoogle'), 1);
+      expect(auth.logado, isFalse);
+    });
   });
 }

@@ -51,6 +51,35 @@ void main() {
       return u;
     }
 
+    test('definirNome salva só o nome, limpo', () async {
+      final u = criar();
+      perfis.perfis[usuarioMock.id] = usuarioMock.copyWith(nome: '');
+      await u.carregar();
+      expect(u.usuario.precisaNome, isTrue);
+      var avisos = 0;
+      u.addListener(() => avisos++);
+
+      await u.definirNome('  Gustavo ');
+
+      expect(u.usuario.nome, 'Gustavo');
+      expect(u.usuario.precisaNome, isFalse);
+      expect(perfis.atualizacoes.last, {'nome': 'Gustavo'});
+      expect(avisos, greaterThan(0));
+    });
+
+    test('definirNome inválido não salva', () async {
+      final u = criar();
+      await expectLater(u.definirNome('A'), throwsArgumentError);
+      expect(perfis.atualizacoes, isEmpty);
+    });
+
+    test('definirNome que falha volta o anterior e relança', () async {
+      final u = criar();
+      perfis.proximoErro = StateError('rede');
+      await expectLater(u.definirNome('Outro Nome'), throwsStateError);
+      expect(u.usuario.nome, usuarioMock.nome);
+    });
+
     test('logado busca o perfil com id e e-mail do auth', () {
       final u = criar();
       expect(u.carregamento, Carregamento.pronto);

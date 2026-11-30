@@ -22,4 +22,13 @@ void main() {
     expect(u.papel, PapelMesa.jogador);
     expect(u.magia, SistemaMagia.espacos);
   });
+
+  test('perfil com nome null vira nome vazio e precisa de nome', () {
+    final json = pelaRede(usuarioMock.toJson())..['nome'] = null;
+    final u = Usuario.fromJson(json);
+    expect(u.nome, '');
+    expect(u.precisaNome, isTrue);
+    expect(usuarioMock.precisaNome, isFalse);
+    expect(usuarioMock.copyWith(nome: '   ').precisaNome, isTrue);
+  });
 }

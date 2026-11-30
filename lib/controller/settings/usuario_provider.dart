@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:grimorio/app/log/app_log.dart';
 import 'package:grimorio/app/log/mensagem_erro.dart';
 import 'package:grimorio/controller/auth/auth_provider.dart';
+import 'package:grimorio/controller/auth/validador_auth.dart';
 import 'package:grimorio/controller/grimoire/estado_lista.dart';
 import 'package:grimorio/controller/settings/gerenciador_perfil.dart';
 import 'package:grimorio/model/usuario.dart';
@@ -124,6 +125,13 @@ class UsuarioProvider extends ChangeNotifier {
       notifyListeners();
       rethrow;
     }
+  }
+
+  // nome escolhido no /bem-vindo; vai so a coluna nome
+  Future<void> definirNome(String nome) async {
+    final erro = ValidadorAuth.nome(nome);
+    if (erro != null) throw ArgumentError.value(nome, 'nome', erro);
+    await atualizar(_usuario.copyWith(nome: ValidadorAuth.limparNome(nome)));
   }
 
   @override
