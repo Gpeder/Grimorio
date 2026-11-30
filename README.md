@@ -33,8 +33,6 @@ lib/
 test/            # testes de unidade e de widget
 ```
 
-As regras de código e de produto para agentes de IA estão no [CLAUDE.md](CLAUDE.md).
-
 ## Como rodar
 
 ```sh
