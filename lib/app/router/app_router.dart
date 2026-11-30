@@ -46,6 +46,7 @@ GoRouter criarAppRouter({
   required AuthProvider auth,
   required UsuarioProvider usuario,
   String inicial = Rotas.inicio,
+  bool? mostrarApple,
 }) {
   final raiz = GlobalKey<NavigatorState>(debugLabel: 'raiz');
   late final GoRouter router;
@@ -75,7 +76,7 @@ GoRouter criarAppRouter({
       GoRoute(
         path: Rotas.entrar,
         name: Rotas.nomeEntrar,
-        builder: (_, _) => const Login(),
+        builder: (_, _) => Login(mostrarApple: mostrarApple),
         routes: [
           GoRoute(
             path: Rotas.entrarEmail,

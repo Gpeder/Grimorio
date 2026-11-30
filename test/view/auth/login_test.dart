@@ -245,4 +245,33 @@ void main() {
     expect(rotaAtual(tester), Rotas.inicio);
     expect(ultimo.salvo, MetodoLogin.apple);
   });
+
+  group('Apple desligada', () {
+    testWidgets('só mostra Google e e-mail', (tester) async {
+      await abrirAuth(tester, Rotas.entrar, mostrarApple: false);
+
+      expect(find.text('Continuar com Apple'), findsNothing);
+      expect(find.text('Continuar com Google'), findsOneWidget);
+      expect(find.text('Continuar com e-mail'), findsOneWidget);
+    });
+
+    testWidgets('último login pela Apple não deixa selo em nenhum botão', (
+      tester,
+    ) async {
+      await abrirAuth(
+        tester,
+        Rotas.entrar,
+        mostrarApple: false,
+        ultimoLogin: UltimoLoginFalso(MetodoLogin.apple),
+      );
+
+      expect(find.text('Último usado'), findsNothing);
+    });
+
+    testWidgets('o Google continua entrando', (tester) async {
+      await abrirAuth(tester, Rotas.entrar, mostrarApple: false);
+      await tocarTexto(tester, 'Continuar com Google');
+      expect(rotaAtual(tester), Rotas.inicio);
+    });
+  });
 }

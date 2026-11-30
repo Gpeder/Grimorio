@@ -78,6 +78,8 @@ Antes de rodar, no painel do Supabase:
 
 Google e Apple entram pelo `signInWithIdToken` do Supabase. No Android a Apple abre o navegador e volta por `grimorio://login-callback`. Conta sem nome passa pela tela "Como quer ser chamado?".
 
+Apple desligada por padrão (`APPLE_LIGADO=false`). Para ligar: passos 5 a 10 + `"APPLE_LIGADO": "true"` no `env.json`.
+
 **Google Cloud (APIs e serviços → Credenciais):**
 
 1. Tela de consentimento OAuth: nome "Grimório RPG", escopos `email`, `profile`, `openid`.

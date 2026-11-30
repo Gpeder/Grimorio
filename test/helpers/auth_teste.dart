@@ -14,13 +14,20 @@ Future<AuthServiceFalso> abrirAuth(
   AuthServiceFalso? auth,
   UltimoLoginFalso? ultimoLogin,
   PerfilServiceFalso? perfis,
+  bool mostrarApple = true,
 }) async {
   tester.view.physicalSize = const Size(1800, 2796);
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
   final service = auth ?? AuthServiceFalso(logado: false);
   await tester.pumpWidget(
-    appDeTeste(rota, auth: service, ultimoLogin: ultimoLogin, perfis: perfis),
+    appDeTeste(
+      rota,
+      auth: service,
+      ultimoLogin: ultimoLogin,
+      perfis: perfis,
+      mostrarApple: mostrarApple,
+    ),
   );
   await tester.pumpAndSettle();
   return service;

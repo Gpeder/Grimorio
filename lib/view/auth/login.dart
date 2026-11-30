@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:grimorio/app/config/ambiente.dart';
 import 'package:grimorio/app/router/rotas.dart';
 import 'package:grimorio/app/theme/app_spacing.dart';
 import 'package:grimorio/controller/auth/auth_provider.dart';
@@ -14,7 +15,10 @@ import 'package:provider/provider.dart';
 
 // porta de entrada: apple, google ou e-mail
 class Login extends StatefulWidget {
-  const Login({super.key});
+  const Login({super.key, this.mostrarApple});
+
+  // so para testes; no app vale o APPLE_LIGADO do env.json
+  final bool? mostrarApple;
 
   @override
   State<Login> createState() => _LoginState();
@@ -70,6 +74,7 @@ class _LoginState extends State<Login> {
     final auth = context.watch<AuthProvider>();
     final carregando = auth.carregando;
     final ultimo = auth.ultimoMetodo;
+    final apple = widget.mostrarApple ?? Ambiente.appleLigado;
     final baixo = MediaQuery.paddingOf(context).bottom;
 
     MetodoLoginButton social(
@@ -116,12 +121,14 @@ class _LoginState extends State<Login> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          social(
-                            MetodoLogin.apple,
-                            'Continuar com Apple',
-                            Pixel.apple,
-                          ),
-                          const SizedBox(height: AppSpacing.medium),
+                          if (apple) ...[
+                            social(
+                              MetodoLogin.apple,
+                              'Continuar com Apple',
+                              Pixel.apple,
+                            ),
+                            const SizedBox(height: AppSpacing.medium),
+                          ],
                           social(
                             MetodoLogin.google,
                             'Continuar com Google',

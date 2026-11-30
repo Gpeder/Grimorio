@@ -48,6 +48,7 @@ Widget appDeTeste(
   bool logado = true,
   bool perfilSemNome = false,
   bool perfilCarregando = false,
+  bool mostrarApple = true,
 }) {
   final a = auth ?? AuthServiceFalso(logado: logado);
   final p = perfis ?? PerfilServiceFalso(semNome: perfilSemNome);
@@ -59,5 +60,6 @@ Widget appDeTeste(
     perfis: p,
     banco: _banco(banco, a).servicos,
     ultimoLogin: ultimoLogin ?? UltimoLoginFalso(),
+    mostrarApple: mostrarApple,
   );
 }

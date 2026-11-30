@@ -68,6 +68,7 @@ class GrimorioApp extends StatelessWidget {
     this.perfis,
     this.banco,
     this.ultimoLogin,
+    this.mostrarApple,
   });
 
   final String inicial;
@@ -77,6 +78,9 @@ class GrimorioApp extends StatelessWidget {
   final ServicosBanco? banco;
   final UltimoLoginService? ultimoLogin;
 
+  // testes ligam o botao da apple sem o env.json
+  final bool? mostrarApple;
+
   @override
   Widget build(BuildContext context) {
     return AppProviders(
@@ -85,15 +89,16 @@ class GrimorioApp extends StatelessWidget {
       perfis: perfis,
       banco: banco,
       ultimoLogin: ultimoLogin,
-      child: _AppComRotas(inicial: inicial),
+      child: _AppComRotas(inicial: inicial, mostrarApple: mostrarApple),
     );
   }
 }
 
 class _AppComRotas extends StatefulWidget {
-  const _AppComRotas({required this.inicial});
+  const _AppComRotas({required this.inicial, this.mostrarApple});
 
   final String inicial;
+  final bool? mostrarApple;
 
   @override
   State<_AppComRotas> createState() => _AppComRotasState();
@@ -104,6 +109,7 @@ class _AppComRotasState extends State<_AppComRotas> {
     auth: context.read<AuthProvider>(),
     usuario: context.read<UsuarioProvider>(),
     inicial: widget.inicial,
+    mostrarApple: widget.mostrarApple,
   );
 
   @override

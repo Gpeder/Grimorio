@@ -13,4 +13,7 @@ abstract final class Ambiente {
     'GOOGLE_IOS_CLIENT_ID',
   );
   static bool get googleConfigurado => googleWebClientId.isNotEmpty;
+
+  // so liga com conta apple developer paga
+  static const appleLigado = bool.fromEnvironment('APPLE_LIGADO');
 }
